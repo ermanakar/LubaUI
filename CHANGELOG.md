@@ -5,14 +5,14 @@ All notable changes to LubaUI are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] — 2026-12-21
 
 ### Added
 
 - Generate adaptive palettes, typography, corners and spacing with
   `.lubaTheme(.brand(hex: 0x6750A4))`. The playground and MCP share the same color fixtures.
 - Try eight interactive [screen patterns](Examples/Patterns) in the showcase.
-  The local MCP preview adds theme generation, patterns, composition guidance,
+  MCP 1.5 adds theme generation, patterns, composition guidance,
   source review and contrast and target checks.
 - Add iOS visual regression fixtures, Swift 6 and public API checks, and
   tvOS, watchOS and visionOS simulator builds.

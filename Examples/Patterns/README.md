@@ -18,7 +18,7 @@ struct Journal: View {
 }
 ```
 
-The example above uses the 0.4 source preview. For a 0.3.0 app, keep the
+The example above uses LubaUI 0.4. For a 0.3.0 app, keep the
 existing theme and render `DashboardPattern()` directly.
 
 | Screen | Try it | Check with VoiceOver or larger text |

@@ -143,7 +143,7 @@ test('composition suggestions combine an actual pattern with independent interac
   assert.deepEqual(suggestComposition('long press').interactions.map(x => x.primitive), ['lubaLongPressable']);
 });
 
-test('preview catalog matches native material and status token values', () => {
+test('0.4 catalog matches native material and status token values', () => {
   const swiftTokens = file => readFileSync(new URL('../../Sources/LubaCore/Tokens/' + file + '.swift', import.meta.url), 'utf8');
   const primitives = swiftTokens('LubaPrimitives');
   for (const token of tokensData.glass.tokens) {

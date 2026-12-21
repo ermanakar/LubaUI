@@ -44,7 +44,7 @@ and `ButtonStyle`.
 
 ### Generate a brand theme
 
-The 0.4 preview accepts a 24-bit sRGB seed or a SwiftUI color. Install
+LubaUI 0.4 accepts a 24-bit sRGB seed or a SwiftUI color. Install
 the theme above the views that read it.
 
 ```swift

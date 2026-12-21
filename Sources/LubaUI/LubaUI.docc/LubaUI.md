@@ -8,7 +8,7 @@ A SwiftUI design system with named tokens, composable primitives, and accessible
 
 ## Overview
 
-The 0.4 preview adds adaptive brand themes and native glass on supported systems. Choose `LubaCore` for the foundation,
+LubaUI 0.4 adds adaptive brand themes and native glass on supported systems. Choose `LubaCore` for the foundation,
 `LubaComponents` for ready-made views, or keep `import LubaUI` for both.
 Chart wrappers and `.lubaChartStyle()` were removed in 0.3.0; use Swift Charts
 in the consuming app. Existing chart palette theme values remain for compatibility.

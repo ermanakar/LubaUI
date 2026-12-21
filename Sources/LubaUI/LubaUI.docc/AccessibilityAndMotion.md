@@ -109,7 +109,7 @@ should use a ``LubaTextRole``.
   layout so the full label can wrap.
 - `minimumTouchTarget` defaults to 44pt. Components including ``LubaRating``,
   alert dismissal, and sheet closure expand small glyphs to this target.
-  The 0.4 preview extends the configured target to tabs, icon buttons,
+  LubaUI 0.4 extends the configured target to tabs, icon buttons,
   switches, selection controls, search actions, links and steppers.
   Verify each composed screen with its actual layout constraints.
 

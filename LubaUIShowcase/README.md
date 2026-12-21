@@ -1,16 +1,20 @@
 # LubaUI showcase
 
-An interactive catalog and set of compositions for LubaUI 0.3.0. The Xcode
+An interactive catalog and set of compositions for LubaUI 0.4.0. The Xcode
 project references the package in the repository root and deliberately keeps
 `import LubaUI`, exercising the convenience umbrella after the module split.
 
-Open `LubaUIShowcase.xcodeproj`, select the LubaUIShowcase scheme, and run on an
-iOS simulator. The updated demos require the current main branch; they were
-added after the immutable 0.3.0 library release.
+Open `LubaUIShowcase.xcodeproj`, select the LubaUIShowcase scheme, and choose
+an iPhone or iPad simulator. To try the app on hardware, check that the device
+is available in Xcode's Device Hub, select your development team locally under
+Signing & Capabilities, and choose the device as your run destination.
+Keep personal signing settings out of version control.
 
 - **Foundation → Package Products** explains Core, Components, and the umbrella.
 - **Foundation → Theme** applies a full theme above a child that reads
   `@LubaEnvironment`. Change the palette to see controls and custom content agree.
+- **Patterns** includes eight [complete screens](../Examples/Patterns).
+  Try completing a task in Dashboard or switching modes in Authentication.
 - **Patterns → Form Patterns** contains an in-memory form. Save, clear its name,
   and inspect the inline error. No account or network connection is involved.
 - **Primitives → Composability** starts with a native button using
@@ -25,6 +29,7 @@ Debug builds accept these launch arguments in the Xcode scheme:
 ```text
 -showcase-screen Theme -showcase-light
 -showcase-screen Theme -showcase-dark
+-showcase-screen Dashboard -showcase-dark
 -showcase-screen "Form Patterns" -showcase-light
 -showcase-screen Buttons -showcase-light
 -showcase-screen Composability -showcase-light

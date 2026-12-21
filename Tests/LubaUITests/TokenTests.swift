@@ -17,7 +17,7 @@ final class TokenTests: XCTestCase {
     // MARK: - Version
 
     func testVersion() {
-        XCTAssertEqual(LubaUI.version, "0.4.0-preview.1")
+        XCTAssertEqual(LubaUI.version, "0.4.0")
         XCTAssertEqual(LubaUI.name, "LubaUI")
     }
 

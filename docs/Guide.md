@@ -232,7 +232,7 @@ Text("Hello")
 
 ### Applying a theme
 
-In the 0.4 source preview, start with a color and choose how the interface feels.
+In LubaUI 0.4, start with a color and choose how the interface feels.
 
 ```swift
 ContentView()
@@ -317,7 +317,7 @@ PromoBanner()
 | Text | `textPrimary`, `textSecondary`, `textTertiary`, `textDisabled` |
 | Lines | `border`, `borderStrong`, `borderFocused`, `divider`, `fill` |
 | Status | `success`, `warning`, `error`, `info` (+ each `…Subtle`) |
-| Text on filled statuses (0.4 preview) | `textOnSuccess`, `textOnWarning`, `textOnError` |
+| Text on filled statuses (0.4 release) | `textOnSuccess`, `textOnWarning`, `textOnError` |
 | Custom chart colors (compatibility) | `chartPalette`, `chartGrid`, `chartAxisLabel` |
 | Glass | `glassBorder`, `glassShadow` |
 
@@ -451,7 +451,7 @@ role for anything that is running text.
 
 Controls that contain text (`LubaChip`, `LubaSearchBar`, `LubaTabs`, buttons)
 use `minHeight` rather than a fixed height, so they grow with the type scale.
-In the preview, chips and segmented tab labels wrap at accessibility text
+In 0.4, chips and segmented tab labels wrap at accessibility text
 sizes. At smaller sizes they keep one line and expose the full text to
 VoiceOver. Use at least 44pt targets for touch interfaces and verify the composed screen
 with VoiceOver and large text. Version 0.3.0 makes chip selection, chip
@@ -502,7 +502,7 @@ LubaCard(style: .glass) { content }
 LubaToast("Saved", style: .success, useGlass: true)
 ```
 
-The 0.4 preview uses native Liquid Glass on iOS, macOS, tvOS and watchOS 26+
+The 0.4 release uses native Liquid Glass on iOS, macOS, tvOS and watchOS 26+
 with Swift 6.2 and a matching SDK. Group adjacent effects with
 `.lubaGlassContainer()`. Earlier systems and visionOS use materials where
 available. watchOS 9, Reduce Transparency and increased contrast use solid

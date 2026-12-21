@@ -33,10 +33,10 @@ const server = new McpServer({
 });
 
 const library = {
-  libraryVersion: "0.4.0-preview.1",
-  libraryStatus: "preview",
-  latestStable: "0.3.0",
-  libraryNotes: "Use this checkout for brand themes, adaptive status colors, native glass on supported SDKs and screen examples. Released LubaUI 0.3.0 pairs with MCP 1.4.0.",
+  libraryVersion: "0.4.0",
+  libraryStatus: "released",
+  latestStable: "0.4.0",
+  libraryNotes: "Use LubaUI 0.4.0 for brand themes, adaptive status colors, native glass on supported SDKs and screen examples. For apps pinned to LubaUI 0.3.0 use MCP 1.4.0.",
   patterns: patternIndex,
   authoring: {
     generate_theme: "Create a .brand(...) theme from a six-digit sRGB accent and optional personality and density.",

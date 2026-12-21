@@ -4,40 +4,40 @@ The [LubaUI](https://github.com/ermanakar/LubaUI) Model Context Protocol server
 helps an assistant build SwiftUI interfaces using the same themes, components
 and example screens as the app. It runs locally over stdio.
 
-| Swift library | MCP server | Availability |
+| Swift library | MCP server | Tools |
 | --- | --- | --- |
-| 0.3.0 | 1.4.0 | Published versions. Ten lookup, validation and migration tools. |
-| 0.4.0-preview.1 | 1.5.0-preview.1 | Source preview. All fifteen tools, including generated themes and eight screen examples. |
+| 0.3.0 | 1.4.0 | Ten lookup, validation and migration tools. |
+| 0.4.0 | 1.5.0 | All fifteen tools, including generated themes and eight screen examples. |
 
 ## Setup
 
-### Published package
+### Use a matching npm version
 
-Use [`lubaui-mcp@1.4.0` on npm](https://www.npmjs.com/package/lubaui-mcp/v/1.4.0)
-with [LubaUI 0.3.0 on the Swift Package Index](https://swiftpackageindex.com/ermanakar/LubaUI).
+Use [`lubaui-mcp` on npm](https://www.npmjs.com/package/lubaui-mcp) with
+[LubaUI on the Swift Package Index](https://swiftpackageindex.com/ermanakar/LubaUI).
 The Swift library and the optional MCP server have separate versions.
 
 Use Node.js 20+ and npm for the current dependency tree. Register the server in Claude Code.
 
 ```bash
-claude mcp add lubaui -- npx -y lubaui-mcp@1.4.0
+claude mcp add lubaui -- npx -y lubaui-mcp@1.5.0
 ```
 
 In other stdio clients, use `npx` as the command and
-`["-y", "lubaui-mcp@1.4.0"]` as the arguments. Restart the client if needed.
+`["-y", "lubaui-mcp@1.5.0"]` as the arguments. Restart the client if needed.
 Try asking it to look up **card padding**. The first match is `LubaSpacing.lg`
 (16 pt by default). In a themed SwiftUI view, read `luba.spacing.lg` to respect
 the current theme.
 
 ### Current checkout
 
-To use the five preview tools, build this checkout with Node.js 20 or later. Give it a distinct name if you also have the published version registered.
+To use the five authoring tools, build this checkout with Node.js 20 or later. Give it a distinct name if you also have the published version registered.
 
 ```bash
 cd /absolute/path/LubaUI/mcp-server
 npm ci
 npm run build
-claude mcp add lubaui-preview -- node /absolute/path/LubaUI/mcp-server/bin/lubaui-mcp.js
+claude mcp add lubaui-local -- node /absolute/path/LubaUI/mcp-server/bin/lubaui-mcp.js
 ```
 
 Replace the example path with your checkout path. Other MCP clients can use the same `node` command and absolute script path in their server configuration. This repository does not supply a project-level `.mcp.json`.
@@ -50,9 +50,9 @@ overrides and the 2 pt spacing token.
 
 ## Tools
 
-### Build a screen with the preview
+### Build a screen with MCP 1.5
 
-Try this prompt in your coding assistant after registering the local preview.
+Try this prompt in your coding assistant after registering the server.
 
 > Build a compact settings screen with an editorial theme seeded by #6750A4.
 > Retrieve the LubaUI settings pattern and keep its reset confirmation.
@@ -304,7 +304,7 @@ components: [{ name: "HeroCard", description: "large card with shadow" }]
 | `lubaui://reference/full` | Architecture, authoring tools, patterns index, tokens, component and primitive APIs |
 | `lubaui://components` | Components and primitives with parameters, examples and notes |
 | `lubaui://tokens/all` | Default spacing, radius, colors, typography, motion and glass tokens |
-| `lubaui://architecture` | Version and preview status, package products, theme conventions and pattern IDs |
+| `lubaui://architecture` | Version and release status, package products, theme conventions and pattern IDs |
 
 Use `get_pattern` to retrieve one screen at a time. This keeps full source files out of the reference response.
 
@@ -324,7 +324,7 @@ mcp-server/
     │   ├── primitives.json   # 7 primitives with modifiers and patterns
     │   └── patterns.json     # 8 generated screen examples
     ├── tools/
-    │   ├── authoring.ts      # Registers the five preview tools
+    │   ├── authoring.ts      # Registers the five authoring tools
     │   ├── brand.ts          # Palette calculations shared with the playground
     │   ├── theme.ts          # generate_theme
     │   ├── patterns.ts       # get_pattern and suggest_composition

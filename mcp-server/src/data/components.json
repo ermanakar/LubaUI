@@ -266,7 +266,7 @@
     ],
     "example": "LubaBadge(\"New\", style: .accent, icon: Image(systemName: \"sparkles\"))",
     "tokens": ["LubaBadgeStyle", "LubaBadgeSize"],
-    "notes": "Status labels use textOnSuccess, textOnWarning and textOnError in the 0.4 preview. Check any custom foreground overrides against the resolved background."
+    "notes": "Status labels use textOnSuccess, textOnWarning and textOnError in LubaUI 0.4. Check any custom foreground overrides against the resolved background."
   },
   {
     "name": "LubaDivider",

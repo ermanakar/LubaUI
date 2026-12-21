@@ -1,9 +1,8 @@
-# Migrating from 0.3 to the 0.4 source preview
+# Migrating from 0.3 to 0.4
 
-This guide covers the local Swift **0.4.0-preview.1** and MCP
-**1.5.0-preview.1** checkouts. Published Swift **0.3.0** and MCP **1.4.0**
-remain available independently. Use a local Swift package override to try
-the preview, keeping your app's committed dependency pin intact.
+This guide covers Swift **0.4.0** and MCP **1.5.0**. Apps pinned to Swift
+**0.3.0** can continue using MCP **1.4.0**. To try the upgrade without
+changing a production pin, use a local Swift package override.
 
 ## Start with one screen
 
@@ -85,5 +84,5 @@ the [local MCP server](../mcp-server/README.md#current-checkout) with
 Node.js 20+. Its source and contrast checks help locate issues. Confirm
 focus order, text growth, contrast over real content and remote or keyboard
 input in the app. Follow the [release checks](ReleasePlan.md) before
-updating production pins. To roll back a trial, remove preview-only calls
+updating production pins. To roll back a trial, remove 0.4-only calls
 and the local override, then restore the previous package resolution.

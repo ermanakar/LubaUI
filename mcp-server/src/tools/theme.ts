@@ -32,7 +32,7 @@ export function generateTheme({ accent, density, personality }: z.infer<typeof t
   return {
     accent: hex, density, personality,
     swift: ".lubaTheme(.brand(hex: 0x" + digits + ", personality: ." + personality + ", density: ." + density + "))",
-    usage: "Apply outside the view reading @LubaEnvironment. Use luba.colors, luba.spacing, luba.radius and luba.fonts inside the child. Requires the LubaUI 0.4 preview.",
+    usage: "Apply outside the view reading @LubaEnvironment. Use luba.colors, luba.spacing, luba.radius and luba.fonts inside the child. Requires LubaUI 0.4.",
     spacing: spacing[density],
     radius: { none: 0, ...radii[personality], full: 9999 },
     typography: { titles: personality === "editorial" ? "serif" : font, body: font, code: "monospaced" },

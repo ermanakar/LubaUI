@@ -58,9 +58,9 @@ test('the publishable archive works outside the source checkout', async (t) => {
     const reference = JSON.parse((await client.readResource({ uri: 'lubaui://reference/full' })).contents[0].text);
     assert.equal(reference.version, JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version);
     assert.equal(reference.components.length, componentsData.length);
-    assert.equal(reference.libraryVersion, "0.4.0-preview.1");
-    assert.equal(reference.latestStable, "0.3.0");
-    assert.equal(reference.libraryStatus, "preview");
+    assert.equal(reference.libraryVersion, "0.4.0");
+    assert.equal(reference.latestStable, "0.4.0");
+    assert.equal(reference.libraryStatus, "released");
     assert.equal(reference.patterns.length, 8);
     assert.deepEqual(reference.products, ["LubaCore", "LubaComponents", "LubaUI"]);
     assert.match(JSON.stringify(reference.architecture), /LubaEnvironment/);

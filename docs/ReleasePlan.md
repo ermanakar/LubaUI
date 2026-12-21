@@ -1,8 +1,8 @@
 # Release procedure
 
-## 0.4 source preview
+## Swift 0.4 and MCP 1.5
 
-The Swift and MCP previews are separate candidates. Review the
+The Swift and MCP packages have independent versions. Review the
 [migration guide](MigratingTo0.4.md) and [changelog](../CHANGELOG.md).
 Check the Swift tag, npm archive and website separately when releasing.
 Keep published setup instructions on the last verified versions until
@@ -54,8 +54,10 @@ VoiceOver, Reduce Motion, Increase Contrast and Reduce Transparency, and
 check TV remote focus, watch input and spatial presentation. Build DocC.
 Verify both published and local setup examples, audit the packed server and
 compare playground exports with the Swift and MCP fixtures. Record any
-remaining exceptions with the candidate. A simulator build alone provides
-no evidence of physical input behavior.
+remaining exceptions with the candidate. If the release owner chooses to ship
+before hardware testing is complete, list the outstanding checks in the public
+release notes. A simulator build alone provides no evidence of physical input
+behavior.
 
 ## Historical procedure for Swift 0.3.0 and MCP 1.4.0
 

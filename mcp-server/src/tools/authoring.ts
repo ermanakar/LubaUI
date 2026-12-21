@@ -12,7 +12,7 @@ function reply(result: Record<string, unknown>) {
 
 export function registerAuthoringTools(server: McpServer) {
   server.registerTool("generate_theme", {
-    description: "Generate LubaUI 0.4 preview Swift, light/dark palettes, increased-contrast variants and token values for a brand color.",
+    description: "Generate LubaUI 0.4 Swift, light/dark palettes, increased-contrast variants and token values for a brand color.",
     inputSchema: themeInput, annotations,
   }, input => reply(generateTheme(input)));
 

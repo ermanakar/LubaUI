@@ -12,9 +12,9 @@ https://github.com/user-attachments/assets/e22963ea-ef7f-4609-b3a5-6b4775638acf
 
 [Download MP4](assets/showcase/lubaui.mp4?raw=true) · [Transcript and credits](assets/showcase/video.md) · Video made with [Brag](https://github.com/latent-spaces/brag)
 
-## Try the source preview
+## Explore LubaUI 0.4
 
-The **0.4.0-preview.1** checkout adds generated themes and eight
+**LubaUI 0.4.0** adds generated themes and eight
 [interactive screen examples](Examples/Patterns). In Xcode, add this folder as
 a local package, or open the [showcase project](LubaUIShowcase/LubaUIShowcase.xcodeproj)
 and choose **Patterns → Dashboard**. Use the palette menu to change the type and
@@ -28,7 +28,7 @@ DashboardPattern()
 ```
 
 Generated themes adapt to light, dark and increased contrast. The local
-[MCP preview](mcp-server/README.md#current-checkout) can return the same Swift
+[MCP 1.5 server](mcp-server/README.md#current-checkout) can return the same Swift
 source, generate a palette and review a view. See the [migration guide](docs/MigratingTo0.4.md)
 for behavior changes and platform fallbacks.
 
@@ -178,7 +178,7 @@ Read the [component guide](docs/Guide.md#components) for the catalog and the
 ### Accessibility in context
 
 Text roles support Dynamic Type, and the motion policy honors Reduce Motion.
-In the preview, chip and tab labels wrap at accessibility sizes. At standard
+In 0.4, chip and tab labels wrap at accessibility sizes. At standard
 sizes compact labels may truncate. Interactive screens still need
 VoiceOver, keyboard, contrast, and touch-target checks in the app that uses them.
 See [release notes](CHANGELOG.md#030--2026-10-15) for the chip and field
