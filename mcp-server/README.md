@@ -11,20 +11,20 @@ and example screens as the app. It runs locally over stdio.
 
 ## Setup
 
-### Use a matching npm version
+### Install MCP 1.5.0 for LubaUI 0.4.0
 
-Use [`lubaui-mcp` on npm](https://www.npmjs.com/package/lubaui-mcp) with
-[LubaUI on the Swift Package Index](https://swiftpackageindex.com/ermanakar/LubaUI).
-The Swift library and the optional MCP server have separate versions.
-
-Use Node.js 20+ and npm for the current dependency tree. Register the server in Claude Code.
+Use Node.js 20 or later and npm. Register the [GitHub release archive](https://github.com/ermanakar/LubaUI/releases/download/0.4.0/lubaui-mcp-1.5.0.tgz)
+in Claude Code with this command.
 
 ```bash
-claude mcp add lubaui -- npx -y lubaui-mcp@1.5.0
+claude mcp add lubaui -- npx -y --package=https://github.com/ermanakar/LubaUI/releases/download/0.4.0/lubaui-mcp-1.5.0.tgz lubaui-mcp
 ```
 
 In other stdio clients, use `npx` as the command and
-`["-y", "lubaui-mcp@1.5.0"]` as the arguments. Restart the client if needed.
+`["-y", "--package=https://github.com/ermanakar/LubaUI/releases/download/0.4.0/lubaui-mcp-1.5.0.tgz", "lubaui-mcp"]` as the arguments.
+Restart the client if needed. If your app still uses LubaUI 0.3.0, run
+[`npx -y lubaui-mcp@1.4.0`](https://www.npmjs.com/package/lubaui-mcp/v/1.4.0) instead.
+
 Try asking it to look up **card padding**. The first match is `LubaSpacing.lg`
 (16 pt by default). In a themed SwiftUI view, read `luba.spacing.lg` to respect
 the current theme.

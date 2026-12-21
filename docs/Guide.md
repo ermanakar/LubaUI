@@ -1,6 +1,6 @@
 # LubaUI guide
 
-[0.3.0 migration](MigratingTo0.3.md) · [Quick start](../README.md) · [API documentation](../Sources/LubaUI/LubaUI.docc/LubaUI.md)
+[0.4.0 migration](MigratingTo0.4.md) · [Quick start](../README.md) · [API documentation](../Sources/LubaUI/LubaUI.docc/LubaUI.md)
 
 ## Primitives — Make Anything Interactive
 

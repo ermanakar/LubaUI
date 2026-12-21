@@ -4,7 +4,7 @@
 once and your buttons, fields, and cards pick up its colors, type, and spacing.
 Add press feedback or expandable details to a view you already have.
 
-[Get started](#get-started) · [Swift Package Index](https://swiftpackageindex.com/ermanakar/LubaUI) · [MCP on npm](https://www.npmjs.com/package/lubaui-mcp) · [Interactive demo](https://shopofluba.de/lubaui) · [Guide](docs/Guide.md) · [API docs](Sources/LubaUI/LubaUI.docc/LubaUI.md)
+[Get started](#get-started) · [Swift Package Index](https://swiftpackageindex.com/ermanakar/LubaUI) · [MCP setup](#for-coding-agents) · [Interactive demo](https://shopofluba.de/lubaui) · [Guide](docs/Guide.md) · [API docs](Sources/LubaUI/LubaUI.docc/LubaUI.md)
 
 **LubaUI in 40 seconds** · Unmute for narration.
 
@@ -27,14 +27,14 @@ DashboardPattern()
     .lubaTheme(.brand(accent: Color(hex: 0x6750A4), personality: .rounded, density: .comfortable))
 ```
 
-Generated themes adapt to light, dark and increased contrast. The local
-[MCP 1.5 server](mcp-server/README.md#current-checkout) can return the same Swift
+Generated themes adapt to light, dark and increased contrast. The optional
+[MCP 1.5 server](#for-coding-agents) can return the same Swift
 source, generate a palette and review a view. See the [migration guide](docs/MigratingTo0.4.md)
 for behavior changes and platform fallbacks.
 
 ## Get started
 
-The following installation instructions use the published **0.3.0** package.
+Use **0.4.0** for adaptive brand themes and the eight screen examples.
 
 In Xcode, choose **File → Add Package Dependencies** and paste
 `https://github.com/ermanakar/LubaUI.git`. Select **LubaUI** for the full library.
@@ -42,7 +42,7 @@ In Xcode, choose **File → Add Package Dependencies** and paste
 Or add the dependency to `Package.swift` with Swift Package Manager.
 
 ```swift
-.package(url: "https://github.com/ermanakar/LubaUI.git", from: "0.3.0")
+.package(url: "https://github.com/ermanakar/LubaUI.git", from: "0.4.0")
 ```
 
 ### Choose what you need
@@ -55,7 +55,7 @@ Add one product to your target and import it in your Swift files.
 | `LubaComponents` | Use ready-made controls and containers together with Core. |
 | `LubaUI` | Import both modules through a single name. Existing non-chart imports keep working. |
 
-[Release notes](https://github.com/ermanakar/LubaUI/releases/tag/0.3.0) · [Migrating to 0.3.0](docs/MigratingTo0.3.md) · [All releases](https://github.com/ermanakar/LubaUI/releases)
+[Release notes](https://github.com/ermanakar/LubaUI/releases/tag/0.4.0) · [Migrating to 0.4.0](docs/MigratingTo0.4.md) · [All releases](https://github.com/ermanakar/LubaUI/releases)
 
 Version 0.3.0 removed the chart wrappers and styling modifier. Use Swift Charts
 directly. Existing theme palette settings still work with custom views.
@@ -91,15 +91,19 @@ The [example source](Examples/SettingsExample.swift) is typechecked in CI.
 
 ## For coding agents
 
-The optional [`lubaui-mcp` server on npm](https://www.npmjs.com/package/lubaui-mcp/v/1.4.0)
-lets an assistant check token values and look up component APIs. Pair server
-**1.4.0** with Swift package **0.3.0**. Only the Swift package goes in your app.
+Use [lubaui-mcp 1.5.0](https://github.com/ermanakar/LubaUI/releases/download/0.4.0/lubaui-mcp-1.5.0.tgz) with LubaUI 0.4.0. Its 15 tools cover theme
+generation, screen patterns, code review and token lookup. Only the Swift
+package goes in your app.
 
-With Node.js 20 or later, configure your MCP client to run this command over stdio.
+With Node.js 20 or later, configure your MCP client to run the GitHub release
+archive over stdio.
 
 ```sh
-npx -y lubaui-mcp@1.4.0
+npx -y --package=https://github.com/ermanakar/LubaUI/releases/download/0.4.0/lubaui-mcp-1.5.0.tgz lubaui-mcp
 ```
+
+For LubaUI 0.3.0, use [MCP 1.4.0 on npm](https://www.npmjs.com/package/lubaui-mcp/v/1.4.0)
+with `npx -y lubaui-mcp@1.4.0`.
 
 Try `lookup_token` with the query `card padding`. The first match is
 `LubaSpacing.lg`, which defaults to 16 pt. Use `luba.spacing.lg` in a view

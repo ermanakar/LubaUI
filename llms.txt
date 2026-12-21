@@ -2,7 +2,8 @@
 
 > For human documentation, see README.md
 > Swift Package Index: https://swiftpackageindex.com/ermanakar/LubaUI
-> MCP server: `claude mcp add lubaui -- npx -y lubaui-mcp@1.4.0` (https://www.npmjs.com/package/lubaui-mcp)
+> Swift package 0.4.0: https://github.com/ermanakar/LubaUI.git
+> MCP server 1.5.0: `claude mcp add lubaui -- npx -y --package=https://github.com/ermanakar/LubaUI/releases/download/0.4.0/lubaui-mcp-1.5.0.tgz lubaui-mcp`
 > Website: https://shopofluba.de/lubaui
 > Repository: https://github.com/ermanakar/LubaUI
 > Compatibility — LubaUI 0.4.0 with MCP 1.5.0, LubaUI 0.3.0 with MCP 1.4.0.
@@ -558,13 +559,15 @@ LubaTabs(selection: $tab, tabs: tabs, useGlass: true)
 
 ## MCP Server
 
-LubaUI has an MCP server (`lubaui-mcp` on npm) that makes the design system queryable:
+For Swift 0.4.0, use the MCP 1.5.0 archive from the GitHub release with Node.js 20 or later.
 
 ```bash
-claude mcp add lubaui -- npx -y lubaui-mcp@1.4.0
+claude mcp add lubaui -- npx -y --package=https://github.com/ermanakar/LubaUI/releases/download/0.4.0/lubaui-mcp-1.5.0.tgz lubaui-mcp
 ```
 
-**10 tools in MCP 1.4** — lookup_token, lookup_component, lookup_primitive, lookup_components, lookup_tokens, validate_spacing, validate_radius, get_color_palette, suggest_tokens, plan_migration
+For Swift 0.3.0, run `npx -y lubaui-mcp@1.4.0` from npm.
+
+**10 tools shared by MCP 1.4 and 1.5** — lookup_token, lookup_component, lookup_primitive, lookup_components, lookup_tokens, validate_spacing, validate_radius, get_color_palette, suggest_tokens, plan_migration
 
 MCP 1.5 adds generate_theme, get_pattern, suggest_composition,
 audit_view and check_accessibility. See mcp-server/README.md for setup.
