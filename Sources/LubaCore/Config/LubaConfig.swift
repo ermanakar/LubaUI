@@ -7,17 +7,24 @@
 //
 
 import SwiftUI
+import os
 
 // MARK: - LubaConfig
 
 /// Central configuration for LubaUI.
 /// Modify these values to customize the design system for your brand.
-public struct LubaConfig: Equatable {
+public struct LubaConfig: Equatable, Sendable {
     
     // MARK: - Singleton
     
-    /// Shared configuration instance
-    public static var shared = LubaConfig()
+    private static let storage = OSAllocatedUnfairLock(initialState: LubaConfig())
+
+    /// Global fallback, read and replaced as a synchronized value.
+    /// Configure once at startup. Use `.lubaConfig` for concurrent view subtrees.
+    public static var shared: LubaConfig {
+        get { storage.withLock { $0 } }
+        set { storage.withLock { $0 = newValue } }
+    }
     
     // MARK: - Brand Identity
     

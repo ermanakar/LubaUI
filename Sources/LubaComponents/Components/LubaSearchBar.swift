@@ -63,6 +63,8 @@ public struct LubaSearchBar: View {
 
                 TextField(placeholder, text: $text)
                     .font(luba.fonts.body)
+                    .padding(.vertical, luba.spacing.sm)
+                    .fixedSize(horizontal: false, vertical: true)
                     .focused($isFocused)
                     .submitLabel(.search)
                     .onSubmit { onSubmit?() }
@@ -72,6 +74,8 @@ public struct LubaSearchBar: View {
                         Image(systemName: "xmark.circle.fill")
                             .font(luba.fonts.bodySmall)
                             .foregroundStyle(luba.colors.textTertiary)
+                            .lubaMinTouchTarget(luba)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .transition(luba.motion.transition(.scale.combined(with: .opacity)))
@@ -79,7 +83,7 @@ public struct LubaSearchBar: View {
                 }
             }
             .padding(.horizontal, LubaSearchBarTokens.horizontalPadding(luba.spacing))
-            .frame(minHeight: LubaSearchBarTokens.height)
+            .frame(minHeight: max(LubaSearchBarTokens.height, luba.minimumTouchTarget))
             .background(luba.colors.surfaceSecondary)
             .clipShape(Capsule())
 
@@ -88,6 +92,8 @@ public struct LubaSearchBar: View {
                     Text(LubaStrings.cancel)
                         .font(luba.fonts.body)
                         .foregroundStyle(luba.colors.accent)
+                        .lubaMinTouchTarget(luba)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .transition(luba.motion.transition(.move(edge: .trailing).combined(with: .opacity)))

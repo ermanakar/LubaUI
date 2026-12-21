@@ -60,6 +60,7 @@ public enum LubaChipTokens {
 /// ```
 public struct LubaChip: View {
     @LubaEnvironment private var luba
+    @Environment(\.dynamicTypeSize) private var typeSize
     private let label: String
     private let style: LubaChipStyle
     private let icon: Image?
@@ -151,8 +152,9 @@ public struct LubaChip: View {
             }
             Text(label)
                 .font(luba.fonts.subheadline)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, typeSize.isAccessibilitySize ? luba.spacing.xs : 0)
         }
     }
 
@@ -184,9 +186,10 @@ public struct LubaChip: View {
         }
     }
 
-    /// A capsule. Kept as one property so the fill and the outlined border
-    /// can never drift apart.
-    private var chipShape: Capsule { Capsule() }
+    /// Keep a larger text block clear of the capsule's end caps.
+    private var chipShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? luba.radius.md : luba.radius.full)
+    }
 
     private var dismissBackground: Color {
         switch style {

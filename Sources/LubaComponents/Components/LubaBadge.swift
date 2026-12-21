@@ -133,11 +133,11 @@ public struct LubaBadge: View {
         case .neutral:
             return luba.colors.textSecondary
         case .success:
-            return .white
+            return luba.colors.textOnSuccess
         case .warning:
-            return luba.colors.textOnAccent
+            return luba.colors.textOnWarning
         case .error:
-            return .white
+            return luba.colors.textOnError
         }
     }
     

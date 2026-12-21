@@ -9,11 +9,11 @@
       { "name": "haptic", "type": "LubaHapticStyle?", "default": ".light", "description": "Haptic feedback style (nil to disable)" },
       { "name": "action", "type": "() -> Void", "required": true, "description": "Tap action closure" }
     ],
-    "example": "Text(\"Tap me\")\n    .padding()\n    .background(LubaColors.surface)\n    .lubaCornerRadius(.md)\n    .lubaPressable { doSomething() }",
+    "example": "Button(\"Open notes\") { doSomething() }\n    .buttonStyle(LubaPressableButtonStyle())",
     "relatedStyles": ["LubaPressableButtonStyle", "LubaInteractiveButtonStyle"],
     "hapticStyles": [".light", ".medium", ".heavy", ".soft", ".selection", ".success", ".warning", ".error"],
     "tokens": ["LubaMotion.pressScale", "LubaMotion.pressAnimation"],
-    "composability": "Used internally by LubaButton, LubaChip, LubaTooltip, and other interactive components."
+    "composability": "Prefer LubaPressableButtonStyle on native Button for keyboard and assistive technology support. .lubaPressable { doSomething() } adds a gesture without native button semantics on touch platforms."
   },
   {
     "name": "lubaExpandable",
@@ -23,7 +23,7 @@
       { "name": "isExpanded", "type": "Binding<Bool>", "required": true, "description": "Expansion state binding" },
       { "name": "content", "type": "ViewBuilder", "required": true, "description": "Expandable content" }
     ],
-    "example": "// As modifier\nText(\"Header\")\n    .lubaExpandable(isExpanded: $expanded) {\n        Text(\"Expanded content here\")\n    }\n\n// As standalone\nLubaExpandable(isExpanded: $expanded, showChevron: true) {\n    Text(\"Header\")\n} content: {\n    Text(\"Details\")\n}\n\n// As accordion\nLubaAccordion(items: items, allowMultiple: false)",
+    "example": "Button(expanded ? \"Hide details\" : \"Show details\") { expanded.toggle() }\n    .buttonStyle(LubaPressableButtonStyle())\n    .lubaExpandable(isExpanded: $expanded) {\n        Text(\"Expanded content here\")\n    }",
     "variants": [
       { "name": "LubaExpandable", "description": "Standalone with header and content ViewBuilders, optional chevron" },
       { "name": "LubaExpandableCard", "description": "Expandable wrapped in a LubaCard with elevation" },
@@ -42,14 +42,14 @@
       { "name": "allowsFullSwipe", "type": "Bool", "default": "true", "description": "Full swipe triggers first action" }
     ],
     "presets": [
-      { "name": ".delete(action:)", "description": "Red trash icon, heavy haptic" },
+      { "name": ".delete(action:)", "description": "Trash icon on the error surface, warning haptic" },
       { "name": ".archive(action:)", "description": "Accent archive icon, medium haptic" },
       { "name": ".pin(action:)", "description": "Warning pin icon, light haptic" },
       { "name": ".unread(action:)", "description": "Accent envelope badge icon, light haptic" },
       { "name": ".flag(action:)", "description": "Warning flag icon, light haptic" },
       { "name": ".share(action:)", "description": "Accent share icon, light haptic" }
     ],
-    "example": "ForEach(items) { item in\n    ItemRow(item)\n        .lubaSwipeable(\n            trailing: [\n                .delete { deleteItem(item) },\n                .archive { archiveItem(item) }\n            ]\n        )\n}",
+    "example": "Text(\"Field notes\")\n    .lubaSwipeable(\n        trailing: [.archive { archive() }],\n        allowsFullSwipe: false\n    )\n    .accessibilityAction(named: Text(\"Archive\")) { archive() }",
     "tokens": ["LubaSwipeTokens"],
     "composability": "Works on any view. Reveal threshold 60pt, full swipe at 60% width. Max 3 actions per side."
   },
@@ -61,7 +61,7 @@
       { "name": "isLoading", "type": "Bool", "required": true, "description": "Whether shimmer is active" },
       { "name": "intensity", "type": "CGFloat", "default": "0.6", "description": "Shimmer opacity/intensity" }
     ],
-    "example": "// Shimmer overlay\nText(\"Loading content\")\n    .lubaShimmerable(isLoading: isLoading)\n\n// Redacted + shimmer (hides content)\nProfileView()\n    .lubaRedactedShimmer(isLoading: isLoading)",
+    "example": "Text(\"Field notes\")\n    .lubaRedactedShimmer(isLoading: isLoading)",
     "variants": [
       { "name": ".lubaShimmerable()", "description": "Shimmer gradient overlay on visible content" },
       { "name": ".lubaRedactedShimmer()", "description": "Combines SwiftUI .redacted(reason: .placeholder) with shimmer" }
@@ -81,28 +81,28 @@
       { "name": "hapticOnComplete", "type": "LubaHapticStyle", "default": ".success", "description": "Haptic when action fires" },
       { "name": "action", "type": "() -> Void", "required": true, "description": "Completion action" }
     ],
-    "example": "// On any view\nImage(systemName: \"trash\")\n    .lubaLongPressable(showProgress: true) {\n        deleteAllItems()\n    }\n\n// Standalone button\nLubaLongPressButton(icon: \"power\", label: \"Shut Down\") {\n    shutdown()\n}",
+    "example": "Label(\"Hold to archive\", systemImage: \"archivebox\")\n    .lubaLongPressable(showProgress: true) { archive() }\n    .accessibilityAction(named: Text(\"Archive\")) { archive() }",
     "variants": [
       { "name": ".lubaLongPressable()", "description": "Modifier for any view" },
       { "name": "LubaLongPressButton", "description": "Standalone circular button with icon, label, and built-in progress" }
     ],
     "tokens": ["LubaLongPressTokens"],
-    "composability": "Timer-based progress (20ms intervals). Minimum duration 0.3s. Press scale 0.95 while held."
+    "composability": "Progress uses the configured duration. Provide a keyboard and VoiceOver alternative to a hold gesture."
   },
   {
     "name": "lubaGlass",
     "modifier": ".lubaGlass(_:tint:cornerRadius:isInteractive:)",
-    "description": "Applies a glass/frosted effect to any view. Uses SwiftUI materials on every supported OS version. Native Liquid Glass is not implemented.",
+    "description": "Applies glass on compatible Apple SDKs and systems. Uses materials on older systems and visionOS. watchOS 9, reduced transparency and increased contrast use solid surfaces.",
     "parameters": [
       { "name": "style", "type": "LubaGlassStyle", "default": ".regular", "options": [".subtle", ".regular", ".prominent"], "description": "Glass intensity level" },
       { "name": "tint", "type": "Color?", "default": "nil", "description": "Optional color tint over glass" },
       { "name": "cornerRadius", "type": "CGFloat", "default": "12", "description": "Corner radius" },
-      { "name": "isInteractive", "type": "Bool", "default": "false", "description": "Reserved for future native glass support; currently has no effect" }
+      { "name": "isInteractive", "type": "Bool", "default": "false", "description": "Enable native glass interactivity where supported" }
     ],
-    "example": "VStack {\n    Text(\"Glass Card\")\n    Text(\"Frosted content\")\n}\n.padding(LubaSpacing.lg)\n.lubaGlass(.regular, tint: LubaColors.accent)\n\n// Compatibility placeholder; currently a no-op\nZStack {\n    GlassCard1()\n    GlassCard2()\n}\n.lubaGlassContainer()",
+    "example": "HStack {\n    Text(\"Field notes\").padding().lubaGlass()\n    Text(\"Photos\").padding().lubaGlass()\n}\n.lubaGlassContainer()",
     "variants": [
       { "name": ".lubaGlass()", "description": "Apply glass effect to a single view" },
-      { "name": ".lubaGlassContainer()", "description": "Compatibility placeholder; currently a no-op on every OS version" }
+      { "name": ".lubaGlassContainer()", "description": "Group nearby glass surfaces on supported 26+ systems built with Swift 6.2+; other systems keep their standalone fallback surfaces" }
     ],
     "tokens": ["LubaGlassTokens", "LubaGlassStyle"],
     "composability": "Used by LubaButton(.glass), LubaCard(.glass), LubaToast(useGlass:), LubaAlert(useGlass:), LubaSheetHeader(useGlass:), LubaTabs(useGlass:). Solid fallback for reduceTransparency/highContrastMode."
@@ -119,7 +119,7 @@
       { "name": "defaultsToFullWidth", "type": "Bool", "default": "false", "description": "Whether button defaults to full width" },
       { "name": "haptic", "type": "LubaHapticStyle", "default": ".light", "description": "Haptic feedback style" }
     ],
-    "example": "struct BrandStyle: LubaButtonStyling {\n    func foregroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {\n        .white\n    }\n    func backgroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {\n        isPressed ? Color.blue.opacity(0.8) : Color.blue\n    }\n    func borderColor(isPressed: Bool, colorScheme: ColorScheme) -> Color? {\n        nil\n    }\n}\n\nLubaButton(\"Action\", styling: BrandStyle()) { }",
+    "example": "struct BrandStyle: LubaButtonStyling {\n    func foregroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {\n        .white\n    }\n    func backgroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {\n        isPressed ? Color(hex: 0x1B3B85) : Color(hex: 0x2F5FD0)\n    }\n    func borderColor(isPressed: Bool, colorScheme: ColorScheme) -> Color? {\n        nil\n    }\n}\n\nLubaButton(\"Action\", styling: BrandStyle()) { }",
     "builtInStyles": [
       { "name": ".primary", "struct": "LubaPrimaryStyle", "description": "Filled accent background, full-width, medium haptic" },
       { "name": ".secondary", "struct": "LubaSecondaryStyle", "description": "Surface background with border, light haptic" },

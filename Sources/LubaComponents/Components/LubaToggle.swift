@@ -51,6 +51,7 @@ public struct LubaToggle: View {
                 toggleTrack
             }
             .frame(minHeight: LubaToggleTokens.minTouchTarget)
+            .lubaMinTouchTarget(luba)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -86,7 +87,7 @@ public struct LubaToggle: View {
 
             // Thumb
             Circle()
-                .fill(Color.white)
+                .fill(isOn ? luba.colors.textOnAccent : luba.colors.textSecondary)
                 .frame(width: LubaToggleTokens.thumbSize, height: LubaToggleTokens.thumbSize)
                 .shadow(
                     color: Color.black.opacity(LubaToggleTokens.thumbShadowOpacity),

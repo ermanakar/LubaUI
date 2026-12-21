@@ -107,11 +107,13 @@ public struct LubaToast: View {
             Image(systemName: style.icon)
                 .font(.system(size: LubaToastTokens.iconSize, weight: .medium))
                 .foregroundStyle(style.color(luba.colors))
+                .accessibilityHidden(true)
 
             // Message
             Text(message)
                 .font(luba.fonts.subheadline)
                 .foregroundStyle(luba.colors.textPrimary)
+                .accessibilityLabel(LubaStrings.statusMessage(style.role, message))
 
             Spacer(minLength: 4)
 
@@ -126,6 +128,8 @@ public struct LubaToast: View {
                     Text(label)
                         .font(luba.fonts.buttonSmall)
                         .foregroundStyle(style.color(luba.colors))
+                        .lubaMinTouchTarget(luba)
+                        .contentShape(Rectangle())
                 }
             }
         }
@@ -135,9 +139,7 @@ public struct LubaToast: View {
         if useGlass {
             content
                 .lubaGlass(.regular, tint: style.color(luba.colors), cornerRadius: LubaToastTokens.cornerRadius)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(LubaStrings.statusMessage(style.role, message))
-                .accessibilityAddTraits(.isStaticText)
+                .accessibilityElement(children: .contain)
         } else {
             content
                 .background(luba.colors.surface)
@@ -151,20 +153,7 @@ public struct LubaToast: View {
                     radius: LubaToastTokens.shadowBlur,
                     y: LubaToastTokens.shadowY
                 )
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(LubaStrings.statusMessage(style.role, message))
-                .accessibilityAddTraits(.isStaticText)
-        }
-    }
-}
-
-private extension LubaToastStyle {
-    var accessibilityPrefix: String {
-        switch self {
-        case .info: return "Information"
-        case .success: return "Success"
-        case .warning: return "Warning"
-        case .error: return "Error"
+                .accessibilityElement(children: .contain)
         }
     }
 }
@@ -192,12 +181,13 @@ public struct LubaToastModifier: ViewModifier {
                     LubaToast(message, style: style)
                         .padding(.horizontal, LubaToastTokens.horizontalMargin)
                         .transition(luba.motion.transition(.move(edge: .top).combined(with: .opacity)))
-                        .onAppear {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
-                                luba.motion.run(LubaMotion.stateAnimation) {
-                                    isPresented = false
-                                }
-                            }
+                        .task(id: message) {
+                            // SwiftUI cancels this delay when the toast disappears
+                            // or its text changes, so an old timer cannot dismiss a new toast.
+                            let delay = duration.isFinite ? max(0, duration) : 0
+                            do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+                            guard !Task.isCancelled else { return }
+                            luba.motion.run(LubaMotion.stateAnimation) { isPresented = false }
                         }
                 }
 

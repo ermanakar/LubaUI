@@ -17,7 +17,7 @@ final class TokenTests: XCTestCase {
     // MARK: - Version
 
     func testVersion() {
-        XCTAssertEqual(LubaUI.version, "0.3.0")
+        XCTAssertEqual(LubaUI.version, "0.4.0-preview.1")
         XCTAssertEqual(LubaUI.name, "LubaUI")
     }
 
@@ -169,7 +169,7 @@ final class TokenTests: XCTestCase {
         XCTAssertEqual(LubaPrimitives.glassBlurRegular, 16)
         XCTAssertEqual(LubaPrimitives.glassBlurProminent, 24)
         XCTAssertEqual(LubaPrimitives.glassBorderWidth, 0.5)
-        XCTAssertEqual(LubaPrimitives.glassSolidFallbackOpacity, 0.95)
+        XCTAssertEqual(LubaPrimitives.glassSolidFallbackOpacity, 1)
         XCTAssertEqual(LubaPrimitives.glassShadowRadius, 8)
         XCTAssertEqual(LubaPrimitives.glassShadowY, 2)
 

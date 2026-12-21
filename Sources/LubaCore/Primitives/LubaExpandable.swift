@@ -104,11 +104,14 @@ public struct LubaExpandable<Header: View, Content: View>: View {
                             .foregroundStyle(luba.colors.textTertiary)
                             .rotationEffect(.degrees(isExpanded ? 180 : 0))
                             .animation(luba.motion.decorative(LubaExpandTokens.chevronAnimation), value: isExpanded)
+                            .accessibilityHidden(true)
                     }
                 }
+                .frame(minHeight: luba.minimumTouchTarget)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityValue(isExpanded ? LubaStrings.expanded : LubaStrings.collapsed)
 
             // Content (expandable)
             if isExpanded {

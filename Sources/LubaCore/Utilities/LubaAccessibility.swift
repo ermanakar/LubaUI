@@ -87,18 +87,22 @@ public struct LubaAnnounce {
     /// Announce a message to VoiceOver users.
     public static func message(_ text: String) {
         #if os(iOS)
-        UIAccessibility.post(notification: .announcement, argument: text)
+        LubaHaptics.onMain { UIAccessibility.post(notification: .announcement, argument: text) }
         #endif
     }
     
     /// Notify VoiceOver of a screen change, optionally announcing text.
     public static func screenChanged(_ text: String? = nil) {
         #if os(iOS)
-        UIAccessibility.post(notification: .screenChanged, argument: text)
+        LubaHaptics.onMain { UIAccessibility.post(notification: .screenChanged, argument: text) }
         #endif
     }
     
     /// Notify VoiceOver of a layout change, optionally focusing an element.
+    /// Pass UIKit focus targets from the main actor.
+    #if os(iOS)
+    @MainActor
+    #endif
     public static func layoutChanged(_ element: Any? = nil) {
         #if os(iOS)
         UIAccessibility.post(notification: .layoutChanged, argument: element)
@@ -127,13 +131,46 @@ public extension View {
 /// let passes = LubaContrast.meetsAA(foreground: LubaColors.textPrimary, background: LubaColors.background)
 /// ```
 public enum LubaContrast {
-    /// Calculate the contrast ratio between two colors (1:1 to 21:1).
+    /// Calculate contrast in the current appearance. Translucent backgrounds
+    /// are composed over white. Pass a canvas for other underlying surfaces.
     public static func contrastRatio(foreground: Color, background: Color) -> Double {
-        let fgLum = relativeLuminance(of: foreground)
-        let bgLum = relativeLuminance(of: background)
-        let lighter = max(fgLum, bgLum)
-        let darker = min(fgLum, bgLum)
-        return (lighter + 0.05) / (darker + 0.05)
+        contrastRatio(foreground: foreground, background: background, canvas: .white)
+    }
+
+    /// Compose the background over an opaque canvas, then the foreground over
+    /// that result. An unresolved color or non-opaque canvas fails closed.
+    public static func contrastRatio(
+        foreground: Color, background: Color, canvas: Color, scheme: ColorScheme? = nil
+    ) -> Double {
+        guard let fg = LubaSRGB(foreground, scheme: scheme),
+              let bg = LubaSRGB(background, scheme: scheme),
+              let base = LubaSRGB(canvas, scheme: scheme), base.alpha == 1 else { return 1 }
+        let composite = bg.over(base)
+        return LubaSRGB.ratio(fg.over(composite).luminance, composite.luminance)
+    }
+
+    /// Return whichever of black and white has higher contrast for each appearance.
+    public static func foreground(on background: Color, canvas: Color = LubaColors.surface) -> Color {
+        func pick(_ scheme: ColorScheme) -> Color {
+            let black = contrastRatio(foreground: .black, background: background, canvas: canvas, scheme: scheme)
+            let white = contrastRatio(foreground: .white, background: background, canvas: canvas, scheme: scheme)
+            return black > white ? .black : .white
+        }
+        return LubaColors.adaptive(light: pick(.light), dark: pick(.dark))
+    }
+
+    /// Pressed fills move away from the label without leaking the parent surface.
+    static func pressed(_ background: Color, foreground: Color, canvas: Color) -> Color {
+        func shade(_ scheme: ColorScheme) -> Color {
+            guard let fg = LubaSRGB(foreground, scheme: scheme),
+                  let fill = LubaSRGB(background, scheme: scheme),
+                  let base = LubaSRGB(canvas, scheme: scheme), base.alpha == 1 else { return background }
+            let bg = fill.over(base)
+            let ink = fg.luminance > bg.luminance ? Color.black : Color.white
+            guard let tint = LubaSRGB(ink.opacity(0.12), scheme: scheme) else { return background }
+            return Color(hex: tint.over(bg).hex)
+        }
+        return LubaColors.adaptive(light: shade(.light), dark: shade(.dark))
     }
 
     /// Check if two colors meet WCAG AA contrast ratio (4.5:1 for normal text, 3:1 for large text).
@@ -144,33 +181,6 @@ public enum LubaContrast {
     /// Check if two colors meet WCAG AAA contrast ratio (7:1 for normal text, 4.5:1 for large text).
     public static func meetsAAA(foreground: Color, background: Color, largeText: Bool = false) -> Bool {
         contrastRatio(foreground: foreground, background: background) >= (largeText ? 4.5 : 7.0)
-    }
-
-    /// Calculate relative luminance per WCAG 2.1.
-    /// https://www.w3.org/TR/WCAG21/#dfn-relative-luminance
-    private static func relativeLuminance(of color: Color) -> Double {
-        #if canImport(UIKit)
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
-        #elseif canImport(AppKit)
-        let nsColor = NSColor(color).usingColorSpace(.sRGB) ?? NSColor(color)
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        nsColor.getRed(&r, green: &g, blue: &b, alpha: &a)
-        #else
-        // Fallback: assume mid-gray
-        return 0.2
-        #endif
-        let rLinear = linearize(Double(r))
-        let gLinear = linearize(Double(g))
-        let bLinear = linearize(Double(b))
-        return 0.2126 * rLinear + 0.7152 * gLinear + 0.0722 * bLinear
-    }
-
-    /// Linearize an sRGB channel value per WCAG 2.1.
-    private static func linearize(_ value: Double) -> Double {
-        value <= 0.04045
-            ? value / 12.92
-            : pow((value + 0.055) / 1.055, 2.4)
     }
 }
 

@@ -54,6 +54,7 @@ private struct LubaTabIndicator: ViewModifier {
 /// Pass `useGlass: true` for a frosted glass background.
 public struct LubaTabs<T: Hashable>: View {
     @LubaEnvironment private var luba
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Binding private var selection: T
     private let tabs: [(value: T, label: String, icon: String?)]
     private let useGlass: Bool
@@ -104,7 +105,10 @@ public struct LubaTabs<T: Hashable>: View {
     }
 
     public var body: some View {
-        let container = HStack(spacing: LubaTabsTokens.segmentedSpacing) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: LubaTabsTokens.segmentedSpacing))
+            : AnyLayout(HStackLayout(spacing: LubaTabsTokens.segmentedSpacing))
+        let container = layout {
             ForEach(tabs, id: \.value) { tab in
                 tabButton(for: tab)
             }
@@ -139,14 +143,17 @@ public struct LubaTabs<T: Hashable>: View {
 
                 Text(tab.label)
                     .font(luba.fonts.buttonSmall)
-                    .lineLimit(1)
-                    .minimumScaleFactor(LubaTabsTokens.minimumScaleFactor)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : LubaTabsTokens.minimumScaleFactor)
                     .truncationMode(.tail)
             }
             .foregroundStyle(selection == tab.value ? luba.colors.textPrimary : luba.colors.textSecondary)
             .padding(.horizontal, LubaTabsTokens.tabHorizontalPadding(luba.spacing))
             .frame(minHeight: LubaTabsTokens.tabHeight)
+            .lubaMinTouchTarget(luba)
             .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
             .background {
                 if selection == tab.value {
                     RoundedRectangle(cornerRadius: LubaTabsTokens.segmentedTabRadius(luba.radius), style: .continuous)
@@ -184,6 +191,7 @@ public struct LubaTabs<T: Hashable>: View {
 /// ```
 public struct LubaUnderlineTabs<T: Hashable>: View {
     @LubaEnvironment private var luba
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Binding private var selection: T
     private let tabs: [(value: T, label: String)]
 
@@ -208,7 +216,10 @@ public struct LubaUnderlineTabs<T: Hashable>: View {
     }
 
     public var body: some View {
-        HStack(spacing: 0) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: luba.spacing.sm))
+            : AnyLayout(HStackLayout(spacing: 0))
+        layout {
             ForEach(tabs, id: \.value) { tab in
                 underlineTabButton(for: tab)
             }
@@ -228,8 +239,9 @@ public struct LubaUnderlineTabs<T: Hashable>: View {
             VStack(spacing: LubaTabsTokens.underlineSpacing) {
                 Text(tab.label)
                     .font(luba.fonts.subheadline.weight(selection == tab.value ? .bold : .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(LubaTabsTokens.minimumScaleFactor)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : LubaTabsTokens.minimumScaleFactor)
                     .truncationMode(.tail)
                     .foregroundStyle(selection == tab.value ? luba.colors.accent : luba.colors.textTertiary)
 
@@ -252,6 +264,8 @@ public struct LubaUnderlineTabs<T: Hashable>: View {
             }
             .frame(maxWidth: .infinity)
             .frame(minHeight: LubaTabsTokens.underlineHeight)
+            .lubaMinTouchTarget(luba)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)

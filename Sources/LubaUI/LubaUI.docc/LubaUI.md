@@ -8,7 +8,7 @@ A SwiftUI design system with named tokens, composable primitives, and accessible
 
 ## Overview
 
-Version 0.3.0 is modular. Choose `LubaCore` for the foundation,
+The 0.4 preview adds adaptive brand themes and native glass on supported systems. Choose `LubaCore` for the foundation,
 `LubaComponents` for ready-made views, or keep `import LubaUI` for both.
 Chart wrappers and `.lubaChartStyle()` were removed in 0.3.0; use Swift Charts
 in the consuming app. Existing chart palette theme values remain for compatibility.
@@ -33,6 +33,12 @@ LubaUI targets iOS 16+, macOS 13+, watchOS 9+, tvOS 16+, and visionOS 1.0+.
 - <doc:ComposablePrimitives>
 - <doc:ConfiguringLubaUI>
 - <doc:AccessibilityAndMotion>
+
+### Brand themes
+
+- ``LubaBrandPalette``
+- ``LubaPersonality``
+- ``LubaDensity``
 
 ### Design Tokens
 

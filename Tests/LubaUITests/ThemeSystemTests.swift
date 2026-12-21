@@ -267,8 +267,10 @@ final class ThemeSystemTests: XCTestCase {
             .split(separator: "\n")
             .compactMap { line -> String? in
                 let trimmed = line.trimmingCharacters(in: .whitespaces)
-                guard trimmed.hasPrefix("public let "), trimmed.hasSuffix(": Color") else { return nil }
-                return String(trimmed.dropFirst("public let ".count).dropLast(": Color".count))
+                let prefixes = ["public let ", "public private(set) var "]
+                guard let prefix = prefixes.first(where: { trimmed.hasPrefix($0) }),
+                      trimmed.hasSuffix(": Color") else { return nil }
+                return String(trimmed.dropFirst(prefix.count).dropLast(": Color".count))
             }
         XCTAssertFalse(declarations.isEmpty, "Could not parse any roles from \(themeFile.path)")
 

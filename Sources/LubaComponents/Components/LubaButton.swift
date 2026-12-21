@@ -215,7 +215,6 @@ public struct LubaButton: View {
         .animation(luba.motion.animation(LubaMotion.stateAnimation), value: isDisabled)
         .accessibilityLabel(title)
         .accessibilityAddTraits(.isButton)
-        .accessibilityRemoveTraits(isDisabled ? .isButton : [])
         .accessibilityValue(accessibilityValue)
     }
 
@@ -230,7 +229,7 @@ public struct LubaButton: View {
 
             // Loading state
             if isLoading {
-                LubaSpinner(size: size.spinnerSize, style: .arc)
+                LubaSpinner(size: size.spinnerSize, style: .arc, inheritsForeground: true)
                     .transition(luba.motion.transition(.scale.combined(with: .opacity)))
             }
 
@@ -239,7 +238,6 @@ public struct LubaButton: View {
                 .font(luba.fonts.font(size.role))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .opacity(isLoading ? LubaMotion.loadingContentOpacity : 1)
                 .animation(luba.motion.animation(LubaMotion.stateAnimation), value: isLoading)
 
             // Trailing icon
@@ -326,7 +324,7 @@ private struct LubaCoreButtonStyle: ButtonStyle {
         Group {
             if useGlass {
                 label
-                    .lubaGlass(.regular, cornerRadius: radius)
+                    .lubaGlass(.regular, cornerRadius: radius, isInteractive: true)
             } else {
                 label
                     .background(bgColor)

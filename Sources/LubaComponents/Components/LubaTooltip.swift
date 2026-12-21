@@ -23,6 +23,7 @@ public enum LubaTooltipPosition: Sendable {
 
 // MARK: - Controller
 
+@MainActor
 final class LubaTooltipController: ObservableObject {
     struct ActiveTooltip: Equatable {
         let id: UUID
@@ -30,8 +31,6 @@ final class LubaTooltipController: ObservableObject {
         let preferredPosition: LubaTooltipPosition
         var anchor: CGRect
     }
-
-    static let shared = LubaTooltipController()
 
     @Published var active: ActiveTooltip?
     private var dismissWorkItem: DispatchWorkItem?
@@ -95,6 +94,19 @@ final class LubaTooltipController: ObservableObject {
     }
 }
 
+// Keep each host isolated so opening a tooltip in one window does not
+// display it over an unrelated window or retain the host after dismissal.
+private struct TooltipHostKey: EnvironmentKey {
+    static let defaultValue: LubaTooltipController? = nil
+}
+
+private extension EnvironmentValues {
+    var lubaTooltipController: LubaTooltipController? {
+        get { self[TooltipHostKey.self] }
+        set { self[TooltipHostKey.self] = newValue }
+    }
+}
+
 // MARK: - LubaTooltip
 
 /// A tooltip trigger that appears on tap to show contextual help.
@@ -102,14 +114,14 @@ final class LubaTooltipController: ObservableObject {
 /// To render correctly above complex view hierarchies, apply `.lubaTooltipHost()`
 /// at a root container (for example, on your screen-level wrapper).
 public struct LubaTooltip<Content: View>: View {
-    private let id = UUID()
+    @State private var id = UUID()
     private let message: String
     private let position: LubaTooltipPosition
     private let content: Content
 
     @State private var anchorRect: CGRect = .zero
     @LubaEnvironment private var luba
-    private let tooltipController = LubaTooltipController.shared
+    @Environment(\.lubaTooltipController) private var tooltipController
 
     public init(
         _ message: String,
@@ -134,11 +146,11 @@ public struct LubaTooltip<Content: View>: View {
             .onPreferenceChange(TooltipAnchorPreferenceKey.self) { rect in
                 guard rect.width > 1, rect.height > 1 else { return }
                 anchorRect = rect
-                tooltipController.updateAnchorIfActive(id: id, anchor: rect)
+                tooltipController?.updateAnchorIfActive(id: id, anchor: rect)
             }
             .contentShape(Rectangle())
             .simultaneousGesture(TapGesture().onEnded {
-                guard anchorRect.width > 1, anchorRect.height > 1 else { return }
+                guard let tooltipController, anchorRect.width > 1, anchorRect.height > 1 else { return }
 
                 if luba.hapticsEnabled {
                     luba.haptics.trigger(.light)
@@ -157,7 +169,7 @@ public struct LubaTooltip<Content: View>: View {
             })
             .accessibilityHint(LubaStrings.tooltipHint)
             .onDisappear {
-                tooltipController.dismiss(id: id)
+                tooltipController?.dismiss(id: id)
             }
     }
 }
@@ -165,12 +177,13 @@ public struct LubaTooltip<Content: View>: View {
 // MARK: - Host Modifier
 
 private struct LubaTooltipHostModifier: ViewModifier {
-    @ObservedObject private var tooltipController = LubaTooltipController.shared
+    @StateObject private var tooltipController = LubaTooltipController()
     @LubaEnvironment private var luba
     @State private var bubbleSize: CGSize = .zero
 
     func body(content: Content) -> some View {
         content
+            .environment(\.lubaTooltipController, tooltipController)
             .overlay(alignment: .topLeading) {
                 GeometryReader { proxy in
                     if let active = tooltipController.active {
@@ -337,14 +350,14 @@ private struct TooltipArrow: Shape {
 }
 
 private struct TooltipAnchorPreferenceKey: PreferenceKey {
-    static var defaultValue: CGRect = .zero
+    static let defaultValue: CGRect = .zero
     static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
         value = nextValue()
     }
 }
 
 private struct TooltipBubbleSizePreferenceKey: PreferenceKey {
-    static var defaultValue: CGSize = .zero
+    static let defaultValue: CGSize = .zero
     static func reduce(value: inout CGSize, nextValue: () -> CGSize) {
         value = nextValue()
     }

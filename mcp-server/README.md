@@ -1,10 +1,13 @@
 # LubaUI MCP Server
 
-The [LubaUI](https://github.com/ermanakar/LubaUI) Model Context Protocol (MCP)
-server lets coding assistants look up SwiftUI controls, check spacing and corner
-radii, and plan migrations. It runs locally over stdio.
+The [LubaUI](https://github.com/ermanakar/LubaUI) Model Context Protocol server
+helps an assistant build SwiftUI interfaces using the same themes, components
+and example screens as the app. It runs locally over stdio.
 
----
+| Swift library | MCP server | Availability |
+| --- | --- | --- |
+| 0.3.0 | 1.4.0 | Published versions. Ten lookup, validation and migration tools. |
+| 0.4.0-preview.1 | 1.5.0-preview.1 | Source preview. All fifteen tools, including generated themes and eight screen examples. |
 
 ## Setup
 
@@ -14,7 +17,7 @@ Use [`lubaui-mcp@1.4.0` on npm](https://www.npmjs.com/package/lubaui-mcp/v/1.4.0
 with [LubaUI 0.3.0 on the Swift Package Index](https://swiftpackageindex.com/ermanakar/LubaUI).
 The Swift library and the optional MCP server have separate versions.
 
-With Node.js 18 or later and npm installed, register the server in Claude Code.
+Use Node.js 20+ and npm for the current dependency tree. Register the server in Claude Code.
 
 ```bash
 claude mcp add lubaui -- npx -y lubaui-mcp@1.4.0
@@ -28,13 +31,13 @@ the current theme.
 
 ### Current checkout
 
-Build and register the server from source:
+To use the five preview tools, build this checkout with Node.js 20 or later. Give it a distinct name if you also have the published version registered.
 
 ```bash
 cd /absolute/path/LubaUI/mcp-server
 npm ci
 npm run build
-claude mcp add lubaui -- node /absolute/path/LubaUI/mcp-server/bin/lubaui-mcp.js
+claude mcp add lubaui-preview -- node /absolute/path/LubaUI/mcp-server/bin/lubaui-mcp.js
 ```
 
 Replace the example path with your checkout path. Other MCP clients can use the same `node` command and absolute script path in their server configuration. This repository does not supply a project-level `.mcp.json`.
@@ -47,7 +50,100 @@ overrides and the 2 pt spacing token.
 
 ## Tools
 
-The server provides 10 tools organized by use case.
+### Build a screen with the preview
+
+Try this prompt in your coding assistant after registering the local preview.
+
+> Build a compact settings screen with an editorial theme seeded by #6750A4.
+> Retrieve the LubaUI settings pattern and keep its reset confirmation.
+> Apply the theme outside the screen, review the SwiftUI and check contrast
+> for normal and pressed buttons in both appearances.
+
+The following examples show the arguments the assistant can send. Each of the
+five tools returns JSON as MCP text and structured content.
+
+#### `generate_theme`
+
+```json
+{ "accent": "#6750A4", "personality": "editorial", "density": "compact" }
+```
+
+The result includes a Swift modifier, spacing and radius scales, type choices,
+light and dark palettes, higher-contrast variants and unrounded contrast ratios.
+The seed is a six-digit sRGB color. The palette adjusts each semantic fill for
+readability, so the resulting color can differ from the seed.
+
+- `personality` accepts `rounded` (default), `minimal` or `editorial`.
+- `density` accepts `compact`, `comfortable` (default) or `spacious`.
+
+```swift
+SettingsPattern()
+    .lubaTheme(.brand(hex: 0x6750A4, personality: .editorial, density: .compact))
+```
+
+#### `get_pattern`
+
+```json
+{ "id": "settings" }
+```
+
+Send `{}` to list the available screens. Supply an ID to retrieve the complete
+Swift file with an Xcode preview and accessibility checks. The eight bundled
+IDs are `authentication`, `settings`, `onboarding`, `search_results`,
+`dashboard`, `detail`, `subscription` and `offline`. Authentication,
+subscription and connectivity behavior are local demonstrations.
+
+#### `suggest_composition`
+
+```json
+{ "description": "Settings with expandable preferences and swipe to archive" }
+```
+
+English keywords rank up to three relevant screens. Results include matching
+terms, components, accessibility checks, arguments for `get_pattern` and
+interaction examples. Supply up to 500 characters.
+
+#### `audit_view`
+
+```json
+{ "source": "Text(\"Notes\").foregroundStyle(.red).padding(14).onTapGesture { open() }" }
+```
+
+Send SwiftUI text directly, up to 32,768 characters. The server scans in memory
+and returns up to 50 line-numbered suggestions. It never opens a supplied path
+or runs the source. Keep private data out of prompts and client logs.
+
+Rules cover fixed spacing, corner radii, colors, typography, gestures, labels,
+animation and common API mistakes. They inspect individual lines and can miss
+multiline expressions or code inside string interpolation. A compiler and
+device testing are still needed.
+
+#### `check_accessibility`
+
+```json
+{
+  "pairs": [
+    { "name": "Save", "foreground": "#FFFFFF", "background": "#6750A4" }
+  ],
+  "targets": [
+    { "name": "Close", "width": 40, "height": 44, "label": "Close panel" }
+  ],
+  "minimumTouchTarget": 44
+}
+```
+
+Supply one or both arrays, each containing up to 50 items. Provide actual
+opaque six-digit sRGB colors after compositing translucent layers.
+The tool compares unrounded ratios against the WCAG AA thresholds for
+[normal text and large text](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+and [meaningful non-text cues](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+Set `usage` to `text` (default, 4.5:1), `largeText` or `nonText` (both 3:1).
+
+Measure the full tappable area in points. The configurable minimum defaults
+to LubaUI’s 44 pt. Omit a label to flag it for verification, or pass an empty
+string if it is missing. Verify spoken names, focus order, clipping, target
+sizes and motion in the running app.
+
 
 ### Lookup Tools
 
@@ -203,16 +299,14 @@ components: [{ name: "HeroCard", description: "large card with shadow" }]
 
 ## Resources
 
-Four read-only resources provide reference data at different levels of detail.
+| URI | Contents |
+| --- | --- |
+| `lubaui://reference/full` | Architecture, authoring tools, patterns index, tokens, component and primitive APIs |
+| `lubaui://components` | Components and primitives with parameters, examples and notes |
+| `lubaui://tokens/all` | Default spacing, radius, colors, typography, motion and glass tokens |
+| `lubaui://architecture` | Version and preview status, package products, theme conventions and pattern IDs |
 
-| URI | Size | Description |
-|-----|------|-------------|
-| `lubaui://reference/full` | ~52KB | Complete system — architecture, all tokens, all components with full specs, all primitives. **Read this once for full system adoption.** |
-| `lubaui://components` | ~32KB | All components and primitives with full specs (parameters, examples, tokens, notes) |
-| `lubaui://tokens/all` | ~18KB | Complete token catalog — spacing, radius, colors, typography, motion, glass |
-| `lubaui://architecture` | ~2KB | Three-tier system rules, design philosophy, naming conventions |
-
-**Recommended usage:** For design system adoption or migration, read `lubaui://reference/full` once — it has everything. Use the smaller resources when you only need a specific section.
+Use `get_pattern` to retrieve one screen at a time. This keeps full source files out of the reference response.
 
 ---
 
@@ -227,8 +321,15 @@ mcp-server/
     ├── data/
     │   ├── tokens.json       # Spacing, radius, colors, typography, motion, glass
     │   ├── components.json   # Component APIs with parameters and examples
-    │   └── primitives.json   # 7 primitives with modifiers and patterns
+    │   ├── primitives.json   # 7 primitives with modifiers and patterns
+    │   └── patterns.json     # 8 generated screen examples
     ├── tools/
+    │   ├── authoring.ts      # Registers the five preview tools
+    │   ├── brand.ts          # Palette calculations shared with the playground
+    │   ├── theme.ts          # generate_theme
+    │   ├── patterns.ts       # get_pattern and suggest_composition
+    │   ├── audit.ts          # audit_view
+    │   ├── accessibility.ts  # check_accessibility
     │   ├── lookup.ts         # lookup_token, lookup_component, lookup_primitive, get_color_palette
     │   │                     # + batch: lookup_components, lookup_tokens
     │   ├── validate.ts       # validate_spacing, validate_radius
@@ -239,9 +340,9 @@ mcp-server/
         └── search.ts         # Scored fuzzy search (camelCase-aware)
 ```
 
-**Data strategy:** Hand-authored JSON files transcribed from the Swift sources. The data files include usage guidance, cross-references, and design rationale that don't exist in source code. Tests compare the spacing catalog with Swift source and verify the packed distribution. Other catalog entries still require review when APIs change.
-
-**Search:** Simple scored matching — exact (100) > starts-with (80) > contains (60) > camelCase part match (50). No external dependencies.
+Tokens and component guidance are reviewed alongside Swift changes.
+The pattern catalog is generated from the Swift examples. Tests exercise
+the packed distribution and check the same brand fixtures as the Swift suite.
 
 **Transport:** stdio via `@modelcontextprotocol/sdk`. The published package runs compiled JavaScript through `bin/lubaui-mcp.js`. Use `npm start` for source development.
 
@@ -255,7 +356,10 @@ When tokens or components change in the Swift sources, update the corresponding 
 - **New component or API change** → edit `components.json`
 - **New primitive or modifier change** → edit `primitives.json`
 
-The JSON structure is self-documenting. Match the existing patterns when adding entries.
+Edit screen examples under `Examples/Patterns` at the repository root, then
+run `python3 Scripts/patterns.py` from the root to regenerate the catalog.
+Keep fixture bindings and action placeholders in `tests/check-examples.mjs`
+in sync with any new snippets.
 
 ---
 
@@ -278,6 +382,18 @@ npx tsc --noEmit
 # Build, validate data, and exercise the packed MCP over stdio
 npm test
 
+# Audit the lockfile
+npm audit
+
+# On macOS, build the root Swift package and typecheck all examples
+swift build --package-path ..
+npm run test:swift
+
 # Inspect the release archive without publishing
 npm pack --dry-run
 ```
+
+For a custom Swift build directory set `LUBA_SWIFT_MODULES` to the directory
+containing the three compiled `.swiftmodule` files. The check typechecks the
+26 component snippets, seven primitive examples, three generated theme calls
+and eight pattern sources against the built library.

@@ -89,6 +89,14 @@ enum ShowcaseSection: String, CaseIterable {
             ]
         case .patterns:
             return [
+                ShowcaseItem(icon: "key", title: "Authentication", description: "Switch between sign-in and registration with local validation.", destination: AnyView(PatternPreview(title: "Authentication") { AuthenticationPattern() })),
+                ShowcaseItem(icon: "gearshape", title: "Settings", description: "Edit a grouped draft and confirm a destructive reset.", destination: AnyView(PatternPreview(title: "Settings") { SettingsPattern() })),
+                ShowcaseItem(icon: "figure.walk", title: "Onboarding", description: "Advance through a guided introduction with progress and back navigation.", destination: AnyView(PatternPreview(title: "Onboarding") { OnboardingPattern() })),
+                ShowcaseItem(icon: "magnifyingglass", title: "Search results", description: "Search saved places with a cancellable delay, filters and empty states.", destination: AnyView(PatternPreview(title: "Search results") { SearchResultsPattern() })),
+                ShowcaseItem(icon: "chart.bar", title: "Dashboard", description: "Summarize weekly progress and complete individual tasks.", destination: AnyView(PatternPreview(title: "Dashboard") { DashboardPattern() })),
+                ShowcaseItem(icon: "map", title: "Detail", description: "Read a field record, expand notes and save it.", destination: AnyView(PatternPreview(title: "Detail") { DetailPattern() })),
+                ShowcaseItem(icon: "creditcard", title: "Subscription", description: "Compare two demo plans and review a simulated selection.", destination: AnyView(PatternPreview(title: "Subscription") { SubscriptionPattern() })),
+                ShowcaseItem(icon: "wifi.slash", title: "Offline", description: "Keep cached maps visible through refresh, failure and retry.", destination: AnyView(PatternPreview(title: "Offline") { OfflinePattern() })),
                 ShowcaseItem(icon: "person.crop.square", title: "Avatars", description: "User profile images", destination: AnyView(AvatarsScreen())),
                 ShowcaseItem(icon: "tag", title: "Badges", description: "Status indicators", destination: AnyView(BadgesScreen())),
                 ShowcaseItem(icon: "checklist", title: "Form Controls", description: "Toggle, checkbox, radio, slider", destination: AnyView(FormControlsScreen())),
@@ -106,6 +114,35 @@ struct ShowcaseItem: Identifiable {
     let title: String
     let description: String
     let destination: AnyView
+}
+
+/// The same source files can be copied into an app or opened from the MCP catalog.
+private struct PatternPreview<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: () -> Content
+    @State private var appearance: LubaPersonality = .rounded
+
+    var body: some View {
+        content()
+            .background(LubaColors.background)
+            .lubaTheme(.brand(hex: 0x42654B, personality: appearance))
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Picker("Personality", selection: $appearance) {
+                            ForEach(LubaPersonality.allCases, id: \.self) { style in
+                                Text(style.rawValue.capitalized).tag(style)
+                            }
+                        }
+                    } label: {
+                        Label("Change personality", systemImage: "paintpalette")
+                    }
+                }
+            }
+    }
 }
 
 // MARK: - ContentView
@@ -189,7 +226,7 @@ struct ContentView: View {
                     .font(LubaTypography.title)
                     .foregroundStyle(LubaColors.textPrimary)
 
-                Text("Explore the system · 0.3.0")
+                Text("Explore the system · \(LubaUI.version)")
                     .font(LubaTypography.subheadline)
                     .foregroundStyle(LubaColors.textSecondary)
             }

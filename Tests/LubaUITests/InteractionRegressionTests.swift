@@ -72,6 +72,54 @@ final class InteractionRegressionTests: XCTestCase {
     }
 
     @MainActor
+    func testConfiguredTargetsForSelectionAndSearchControls() throws {
+        var config = LubaConfig()
+        config.minimumTouchTarget = 64
+        let examples = [
+            AnyView(LubaIconButton("plus") { }),
+            AnyView(LubaCheckbox(isChecked: .constant(false))),
+            AnyView(LubaToggle(isOn: .constant(false))),
+            AnyView(LubaRadioButton(label: "One", isSelected: true) { }),
+            AnyView(LubaTabs(selection: .constant(0), tabs: [(value: 0, label: "One")])),
+            AnyView(LubaUnderlineTabs(selection: .constant(0), tabs: [(value: 0, label: "One")])),
+            AnyView(LubaSearchBar(text: .constant("Example"))),
+            AnyView(LubaLink("Help") { }),
+            AnyView(LubaStepper(value: .constant(1)))
+        ]
+        for (index, view) in examples.enumerated() {
+            let size = try renderedSize(view.lubaConfig(config))
+            XCTAssertGreaterThanOrEqual(size.height, config.minimumTouchTarget, "Control \(index)")
+        }
+    }
+
+    @MainActor
+    func testTabsStackAndChipLabelsWrapAtAccessibilitySizes() throws {
+        let options = [(value: 0, label: "Zusammenfassung"), (value: 1, label: "Gebietsinformationen")]
+        let tabs = LubaTabs(selection: .constant(0), tabs: options)
+        let underline = LubaUnderlineTabs(selection: .constant(1), tabs: options)
+        let chip = LubaChip("Vorhandene Arten und Lebensraumtypen in diesem Gebiet")
+        for control in [AnyView(tabs), AnyView(underline), AnyView(chip)] {
+            let standard = try renderedSize(control.dynamicTypeSize(.large))
+            let accessible = try renderedSize(control.dynamicTypeSize(.accessibility5))
+            XCTAssertGreaterThan(accessible.height, standard.height)
+        }
+    }
+
+    @MainActor
+    func testTooltipStateStaysWithinItsHost() {
+        let a = LubaTooltipController()
+        let b = LubaTooltipController()
+        let id = UUID()
+        a.toggle(id: id, message: "Help", preferredPosition: .top, anchor: .zero, dismissAfter: 30)
+        XCTAssertEqual(a.active?.message, "Help")
+        XCTAssertNil(b.active)
+        a.dismiss(id: UUID())
+        XCTAssertNotNil(a.active)
+        a.dismiss(id: id)
+        XCTAssertNil(a.active)
+    }
+
+    @MainActor
     func testTextFieldGrowsWithLargeTypeAndConfiguredTarget() throws {
         let field = LubaTextField("Address", text: .constant("Example"))
         let normal = try renderedSize(field)

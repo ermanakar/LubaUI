@@ -152,7 +152,7 @@ public extension LubaPrimitives {
     static let glassBorderWidth: CGFloat = 0.5
 
     /// Solid fallback background opacity for accessibility (reduceTransparency)
-    static let glassSolidFallbackOpacity: CGFloat = 0.95
+    static let glassSolidFallbackOpacity: CGFloat = 1
 
     /// Shadow opacity in light mode
     static let glassShadowOpacityLight: CGFloat = 0.08

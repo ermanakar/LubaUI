@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Elevation levels for LubaCard.
 /// Each level defines shadow radius, opacity, and Y offset for realistic depth.
-public enum LubaCardElevation {
+public enum LubaCardElevation: Sendable {
     case flat       // No shadow — flush with surface
     case low        // Subtle lift — default for content cards
     case medium     // Moderate emphasis — selected states, hover

@@ -27,9 +27,9 @@
       { "name": "padding", "type": "CGFloat?", "default": "nil (theme.spacing.lg; 16pt by default)", "description": "Internal padding" },
       { "name": "content", "type": "ViewBuilder", "required": true, "description": "Card content" }
     ],
-    "example": "LubaCard(elevation: .medium, style: .filled) {\n    VStack(alignment: .leading, spacing: LubaSpacing.sm) {\n        Text(\"Title\").font(LubaTypography.headline)\n        Text(\"Description\").font(LubaTypography.body)\n    }\n}",
+    "example": "LubaCard(elevation: .medium, style: .filled) {\n    VStack(alignment: .leading, spacing: luba.spacing.sm) {\n        Text(\"Title\").font(luba.fonts.headline)\n        Text(\"Description\").font(luba.fonts.body)\n    }\n}",
     "tokens": ["LubaCardTokens.cornerRadius", "LubaCardTokens.padding"],
-    "notes": "Shadow strengthens 1.5x in dark mode. Glass style applies .lubaGlass() modifier."
+    "notes": "Declare @LubaEnvironment private var luba in the owning view to read theme values. Glass style applies .lubaGlass()."
   },
   {
     "name": "LubaTextField",
@@ -76,7 +76,7 @@
     ],
     "example": "LubaSearchBar(text: $searchText, placeholder: \"Search components...\")",
     "tokens": ["LubaSearchBarTokens"],
-    "notes": "Height 40pt (compact, distinct from TextField's 48pt). Capsule shape with surfaceSecondary background."
+    "notes": "The search field uses a capsule and a surfaceSecondary background. Check narrow widths with the clear and cancel actions visible."
   },
   {
     "name": "LubaCheckbox",
@@ -100,7 +100,7 @@
     ],
     "example": "LubaRadioGroup(selection: $plan, options: [\n    (value: \"free\", label: \"Free\"),\n    (value: \"pro\", label: \"Pro\"),\n    (value: \"team\", label: \"Team\")\n])",
     "tokens": ["LubaSelectionTokens"],
-    "notes": "Use LubaRadioGroup for the full group. LubaRadioButton / LubaRadio for individual items."
+    "notes": "Use LubaRadioGroup for the full group or LubaRadioButton for a single option."
   },
   {
     "name": "LubaToggle",
@@ -153,7 +153,7 @@
     ],
     "example": "LubaRating(value: $rating, maxStars: 5, label: \"Rate this\")",
     "tokens": ["LubaMotion", "LubaColors.accent"],
-    "notes": "Star size 28pt, touch target 36pt. Filled stars use accent color."
+    "notes": "Star glyphs are 28pt. Controls use the configured minimumTouchTarget (44pt by default)."
   },
   {
     "name": "LubaTabs",
@@ -165,7 +165,7 @@
     ],
     "example": "LubaTabs(selection: $selectedTab, tabs: [\n    (value: 0, label: \"All\", icon: nil),\n    (value: 1, label: \"Active\", icon: \"circle.fill\"),\n    (value: 2, label: \"Done\", icon: \"checkmark\")\n])",
     "tokens": ["LubaTabsTokens"],
-    "notes": "Also available: LubaUnderlineTabs for underline-style tabs (no glass, no icons). Tab height 32pt (segmented), 44pt (underline)."
+    "notes": "LubaUnderlineTabs is the underline variant. Test long translated labels at accessibility text sizes."
   },
   {
     "name": "LubaToast",
@@ -177,7 +177,7 @@
       { "name": "action", "type": "(() -> Void)?", "default": "nil", "description": "Action button tap handler" },
       { "name": "actionLabel", "type": "String?", "default": "nil", "description": "Action button label" }
     ],
-    "example": "// As a modifier\nView()\n    .lubaToast(isPresented: $showToast, message: \"Saved!\", style: .success)",
+    "example": "LubaButton(\"Save\") { showToast = true }\n    .lubaToast(isPresented: $showToast, message: \"Saved!\", style: .success)",
     "tokens": ["LubaToastTokens"],
     "notes": "Use .lubaToast() modifier for auto-presenting/dismissing (default 3s). Direct LubaToast view for inline display."
   },
@@ -239,7 +239,7 @@
       { "name": "showDragIndicator", "type": "Bool", "default": "true", "description": "Shows drag indicator handle" },
       { "name": "content", "type": "ViewBuilder", "required": true, "description": "Sheet content" }
     ],
-    "example": "View()\n    .lubaSheet(isPresented: $showSheet, size: .medium) {\n        LubaSheetHeader(\"Settings\", onClose: { showSheet = false })\n        // content\n    }",
+    "example": "LubaButton(\"Settings\") { showSheet = true }\n    .lubaSheet(isPresented: $showSheet, size: .medium) {\n        LubaSheetHeader(\"Settings\", onClose: { showSheet = false })\n        LubaToggle(isOn: $darkMode, label: \"Dark mode\")\n    }",
     "tokens": ["LubaSheetTokens"],
     "notes": "Use .lubaSheet() modifier. Sizes: small 25%, medium 50%, large 75%, full. LubaSheetHeader supports useGlass parameter."
   },
@@ -266,7 +266,7 @@
     ],
     "example": "LubaBadge(\"New\", style: .accent, icon: Image(systemName: \"sparkles\"))",
     "tokens": ["LubaBadgeStyle", "LubaBadgeSize"],
-    "notes": "Capsule shape. Each style has foregroundColor and backgroundColor."
+    "notes": "Status labels use textOnSuccess, textOnWarning and textOnError in the 0.4 preview. Check any custom foreground overrides against the resolved background."
   },
   {
     "name": "LubaDivider",
@@ -287,9 +287,9 @@
       { "name": "size", "type": "LubaIconSize", "default": ".md", "options": [".xs (14pt)", ".sm (18pt)", ".md (22pt)", ".lg (26pt)", ".xl (32pt)"], "description": "Icon size" },
       { "name": "color", "type": "Color?", "default": "nil", "description": "Color override (defaults to textPrimary)" }
     ],
-    "example": "LubaIcon(\"heart.fill\", size: .lg, color: LubaColors.error)",
+    "example": "LubaIcon(\"heart.fill\", size: .lg, color: luba.colors.error)",
     "tokens": ["LubaIconTokens", "LubaIconSize"],
-    "notes": "Also: LubaIconButton (tappable icon with 44pt touch target, press scale), LubaCircledIcon (icon in circle background with .filled/.subtle/.neutral styles)."
+    "notes": "Use @LubaEnvironment private var luba in the owning view. For an action, choose LubaIconButton and supply an accessible label."
   },
   {
     "name": "LubaChip",
@@ -314,9 +314,9 @@
       { "name": "items", "type": "[LubaMenuItem]", "required": true, "description": "Menu items array" },
       { "name": "label", "type": "ViewBuilder", "required": true, "description": "Menu trigger view" }
     ],
-    "example": "LubaMenu(items: [\n    LubaMenuItem(\"Edit\", icon: Image(systemName: \"pencil\")) { edit() },\n    LubaMenuItem(\"Delete\", icon: Image(systemName: \"trash\"), role: .destructive) { delete() }\n]) {\n    LubaIconButton(icon: \"ellipsis\") {}\n}",
+    "example": "LubaMenu(items: [\n    LubaMenuItem(\"Edit\", icon: Image(systemName: \"pencil\")) { edit() },\n    LubaMenuItem(\"Delete\", icon: Image(systemName: \"trash\"), role: .destructive) { delete() }\n]) {\n    Label(\"More actions\", systemImage: \"ellipsis\")\n}",
     "tokens": ["LubaMenuTokens"],
-    "notes": "LubaMenuItem roles: .normal, .destructive. Menu width min 200pt, item height 44pt. Uses SwiftUI Menu under the hood."
+    "notes": "Use .normal or .destructive for a menu item role. watchOS and tvOS 16 present the actions in a sheet."
   },
   {
     "name": "LubaTooltip",

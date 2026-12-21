@@ -6,38 +6,56 @@ struct ThemeScreen: View {
     @State private var selectedTheme = "Sage"
     private let themes = ["Sage", "Ocean", "Warm", "Mono"]
 
-    private var currentTheme: LubaThemeConfiguration {
+    @State private var personality = LubaPersonality.rounded
+    @State private var density = LubaDensity.comfortable
+    @State private var increasedContrast = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var seed: UInt {
         switch selectedTheme {
-        case "Ocean":
-            return LubaThemeConfiguration(
-                colors: .accented(Color(hex: 0x2F5FD0)),
-                spacing: LubaThemeSpacing(xs: 4, sm: 8, md: 12, lg: 16, xl: 20)
-            )
-        case "Warm":
-            return LubaThemeConfiguration(
-                colors: .accented(Color(hex: 0xA84832)),
-                radius: LubaThemeRadius(sm: 12, md: 16, lg: 24)
-            )
-        case "Mono":
-            return LubaThemeConfiguration(
-                colors: .accented(LubaColors.textPrimary, onAccent: LubaColors.background),
-                radius: LubaThemeRadius(sm: 0, md: 0, lg: 2, full: 4)
-            )
-        default: return .default
+        case "Ocean": return 0x2F5FD0
+        case "Warm": return 0xA84832
+        case "Mono": return 0x2B2B2B
+        default: return 0x5F7360
         }
+    }
+
+    private var code: String {
+        let hex = String(format: "0x%06X", UInt32(seed))
+        let theme = ".lubaTheme(.brand(hex: \(hex), personality: .\(personality.rawValue), density: .\(density.rawValue)))"
+        return increasedContrast ? theme + ".lubaConfig { $0.highContrastMode = true }" : theme
+    }
+
+    @ViewBuilder
+    private var themePicker: some View {
+        let picker = Picker("Accent", selection: $selectedTheme) {
+            ForEach(themes, id: \.self) { Text($0).tag($0) }
+        }
+        if typeSize.isAccessibilitySize { picker.pickerStyle(.menu) }
+        else { picker.pickerStyle(.segmented) }
     }
 
     var body: some View {
         ShowcaseScreen("Theming") {
-            ShowcaseHeader(title: "Theming", description: "One composition. Four visual identities. Change the theme and every child inherits it.")
+            ShowcaseHeader(title: "Theming", description: "Choose an accent, type style and spacing. Copy the Swift code to use your theme.")
 
-            Picker("Theme", selection: $selectedTheme) {
-                ForEach(themes, id: \.self) { Text($0).tag($0) }
+            themePicker
+
+            VStack(alignment: .leading, spacing: LubaSpacing.sm) {
+                Picker("Personality", selection: $personality) {
+                    ForEach(LubaPersonality.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+                }
+                Picker("Density", selection: $density) {
+                    ForEach(LubaDensity.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+                }
+                Toggle("Increase contrast", isOn: $increasedContrast)
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.menu)
 
             ThemePreview()
-                .lubaTheme(currentTheme)
+                .lubaTheme(.brand(hex: seed, personality: personality, density: density))
+                .lubaConfig { $0.highContrastMode = increasedContrast }
+            CopyableCode(code: code)
 
             DemoSection(title: "Inside the subtree") {
                 CodeBlock {
@@ -50,9 +68,8 @@ struct ThemeScreen: View {
             PhilosophyCard(
                 icon: "paintpalette",
                 title: "A palette is more than one color",
-                description: "Use .accented(...) to derive the accent ramp, subtle surfaces, focus borders, and info color together. A palette-only override preserves the surrounding type, spacing, and radii."
+                description: "A generated theme adjusts the accent separately for light and dark surfaces. Increase Contrast switches to an alternate palette. Check the result with your own backgrounds."
             )
-            CopyableCode(code: ".lubaTheme(colors: .accented(.indigo))")
         }
     }
 }
@@ -62,6 +79,8 @@ private struct ThemePreview: View {
     @State private var notifications = true
     @State private var saved = false
     @State private var selected = "Design"
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: luba.spacing.lg) {
@@ -92,10 +111,9 @@ private struct ThemePreview: View {
                         .font(luba.fonts.body)
                         .foregroundStyle(luba.colors.textSecondary)
                     LubaProgressBar(value: 0.75, showLabel: true)
-                    HStack(spacing: luba.spacing.sm) {
-                        ForEach(["Design", "Build", "Review"], id: \.self) { label in
-                            LubaChip(label, isSelected: selected == label, onTap: { selected = label })
-                        }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: luba.spacing.sm) { choices }.fixedSize()
+                        VStack(alignment: .leading, spacing: luba.spacing.sm) { choices }
                     }
                     LubaDivider()
                     LubaToggle(isOn: $notifications, label: "Project updates")
@@ -104,7 +122,10 @@ private struct ThemePreview: View {
                     }
                 }
             }
-            HStack(spacing: luba.spacing.sm) {
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: luba.spacing.sm))
+                : AnyLayout(HStackLayout(spacing: luba.spacing.sm))
+            layout {
                 ForEach(["Accent", "Surface", "Text"], id: \.self) { role in
                     HStack(spacing: luba.spacing.xs) {
                         Circle()
@@ -115,6 +136,18 @@ private struct ThemePreview: View {
                 }
             }
             .foregroundStyle(luba.colors.textSecondary)
+
+            let ratio = LubaContrast.contrastRatio(foreground: luba.colors.textOnAccent, background: luba.colors.accent,
+                                                    canvas: luba.colors.surface, scheme: scheme)
+            Text(String(format: "Button label contrast · %.2f:1", ratio))
+                .font(luba.fonts.caption)
+                .foregroundStyle(luba.colors.textSecondary)
+        }
+    }
+
+    private var choices: some View {
+        ForEach(["Design", "Build", "Review"], id: \.self) { label in
+            LubaChip(label, isSelected: selected == label, onTap: { selected = label })
         }
     }
 }

@@ -61,6 +61,16 @@ public enum LubaSwipeActionColor {
     case success
     case custom(Color)
 
+    func foreground(_ colors: LubaThemeColors) -> Color {
+        switch self {
+        case .accent: return colors.textOnAccent
+        case .error: return colors.textOnError
+        case .warning: return colors.textOnWarning
+        case .success: return colors.textOnSuccess
+        case .custom(let color): return LubaContrast.foreground(on: color, canvas: colors.surface)
+        }
+    }
+
     /// Resolve against a theme palette.
     public func resolve(_ colors: LubaThemeColors) -> Color {
         switch self {
@@ -224,6 +234,15 @@ public struct LubaSwipeableModifier: ViewModifier {
     }
 
     public func body(content: Content) -> some View {
+        #if os(tvOS)
+        // The remote navigates focus instead of performing touch drags.
+        // Keep every action reachable without hijacking the row's select action.
+        HStack {
+            ForEach(leading) { action in remoteAction(action) }
+            content
+            ForEach(trailing) { action in remoteAction(action) }
+        }
+        #else
         GeometryReader { geo in
             ZStack {
                 // Leading actions (revealed when swiping right)
@@ -249,6 +268,11 @@ public struct LubaSwipeableModifier: ViewModifier {
                 // Main content
                 content
                     .offset(x: offset)
+                    .accessibilityActions {
+                        ForEach(leading + trailing) { action in
+                            Button(action.label ?? action.icon) { triggerAction(action) }
+                        }
+                    }
                     .gesture(
                         DragGesture()
                             .onChanged { value in
@@ -260,8 +284,18 @@ public struct LubaSwipeableModifier: ViewModifier {
                     )
             }
         }
+        #endif
     }
 
+    #if os(tvOS)
+    private func remoteAction(_ action: LubaSwipeAction) -> some View {
+        Button {
+            triggerAction(action)
+        } label: {
+            Label(action.label ?? action.icon, systemImage: action.icon)
+        }
+    }
+    #else
     private func actionButton(action: LubaSwipeAction, width: CGFloat) -> some View {
         Button {
             triggerAction(action)
@@ -278,12 +312,13 @@ public struct LubaSwipeableModifier: ViewModifier {
                         .minimumScaleFactor(0.8)
                 }
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(action.colorRole.foreground(luba.colors))
             .frame(width: width)
             .frame(maxHeight: .infinity)
             .background(action.color(luba.colors))
         }
         .buttonStyle(.plain)
+        .accessibilityHidden(true) // The row exposes the same actions without a swipe.
     }
 
     private func handleDrag(value: DragGesture.Value, width: CGFloat) {
@@ -351,6 +386,8 @@ public struct LubaSwipeableModifier: ViewModifier {
             }
         }
     }
+
+    #endif
 
     private func triggerAction(_ action: LubaSwipeAction) {
         if luba.hapticsEnabled {

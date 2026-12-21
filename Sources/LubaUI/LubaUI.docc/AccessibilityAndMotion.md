@@ -104,14 +104,14 @@ should use a ``LubaTextRole``.
 - Controls holding text (``LubaChip``, ``LubaSearchBar``, ``LubaTabs``,
   ``LubaButton``) use `minHeight`, so they grow instead of clipping.
 - Multi-word labels — button titles, control labels, helper text — wrap.
-- Compact tokens whose silhouette carries meaning — chips, segmented tab labels
-  — stay on one line and truncate. Wrapping makes a chip outgrow its capsule;
-  the full text remains available to VoiceOver.
+- Chips and tabs use one line at standard sizes. At accessibility sizes
+  chips wrap with rounded corners and tab groups switch to a vertical
+  layout so the full label can wrap.
 - `minimumTouchTarget` defaults to 44pt. Components including ``LubaRating``,
   alert dismissal, and sheet closure expand small glyphs to this target.
-  Version 0.3.0 extends it to interactive ``LubaChip``
-  controls and text-field clearing; 0.2.0 still has smaller targets there.
-  Verify each composed screen rather than assuming a package-wide guarantee.
+  The 0.4 preview extends the configured target to tabs, icon buttons,
+  switches, selection controls, search actions, links and steppers.
+  Verify each composed screen with its actual layout constraints.
 
 Test at the `AX3`–`AX5` content sizes before shipping.
 
@@ -147,6 +147,12 @@ let ratio = LubaContrast.contrastRatio(
 )
 LubaContrast.meetsAA(foreground: theme.colors.textOnAccent, background: theme.colors.accent)
 ```
+
+For translucent content, pass the opaque surface behind the background
+as `canvas`. Pass `scheme: .dark` or `scheme: .light` to resolve adaptive
+colors for that appearance. The two-argument overload uses white as
+its canvas. Use `LubaContrast.foreground(on:canvas:)` to select a black
+or white label for a known fill.
 
 ## Topics
 

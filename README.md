@@ -12,7 +12,29 @@ https://github.com/user-attachments/assets/e22963ea-ef7f-4609-b3a5-6b4775638acf
 
 [Download MP4](assets/showcase/lubaui.mp4?raw=true) · [Transcript and credits](assets/showcase/video.md) · Video made with [Brag](https://github.com/latent-spaces/brag)
 
+## Try the source preview
+
+The **0.4.0-preview.1** checkout adds generated themes and eight
+[interactive screen examples](Examples/Patterns). In Xcode, add this folder as
+a local package, or open the [showcase project](LubaUIShowcase/LubaUIShowcase.xcodeproj)
+and choose **Patterns → Dashboard**. Use the palette menu to change the type and
+corners while keeping your progress.
+
+Copy [Dashboard.swift](Examples/Patterns/Dashboard.swift) to your target and apply a theme outside the screen.
+
+```swift
+DashboardPattern()
+    .lubaTheme(.brand(accent: Color(hex: 0x6750A4), personality: .rounded, density: .comfortable))
+```
+
+Generated themes adapt to light, dark and increased contrast. The local
+[MCP preview](mcp-server/README.md#current-checkout) can return the same Swift
+source, generate a palette and review a view. See the [migration guide](docs/MigratingTo0.4.md)
+for behavior changes and platform fallbacks.
+
 ## Get started
+
+The following installation instructions use the published **0.3.0** package.
 
 In Xcode, choose **File → Add Package Dependencies** and paste
 `https://github.com/ermanakar/LubaUI.git`. Select **LubaUI** for the full library.
@@ -73,7 +95,7 @@ The optional [`lubaui-mcp` server on npm](https://www.npmjs.com/package/lubaui-m
 lets an assistant check token values and look up component APIs. Pair server
 **1.4.0** with Swift package **0.3.0**. Only the Swift package goes in your app.
 
-With Node.js 18 or later, configure your MCP client to run this command over stdio.
+With Node.js 20 or later, configure your MCP client to run this command over stdio.
 
 ```sh
 npx -y lubaui-mcp@1.4.0
@@ -156,8 +178,8 @@ Read the [component guide](docs/Guide.md#components) for the catalog and the
 ### Accessibility in context
 
 Text roles support Dynamic Type, and the motion policy honors Reduce Motion.
-Compact chip and tab labels remain on one line and may truncate; check your
-actual labels and layouts at accessibility sizes. Interactive screens still need
+In the preview, chip and tab labels wrap at accessibility sizes. At standard
+sizes compact labels may truncate. Interactive screens still need
 VoiceOver, keyboard, contrast, and touch-target checks in the app that uses them.
 See [release notes](CHANGELOG.md#030--2026-10-15) for the chip and field
 fixes after 0.2.0.
@@ -171,10 +193,10 @@ provides pointer/touch feedback, but does not add native button semantics.
 The package declares iOS 16+, macOS 13+, watchOS 9+, tvOS 16+, and visionOS 1+.
 Swift 5.9+ and Xcode 15+ are the package baseline.
 
-CI runs the Swift tests on macOS, builds the iOS Simulator library, typechecks
-the example, verifies all three package products with downstream consumers,
-and checks the MCP catalog inside its publishable archive. Those
-checks do not replace device testing on every declared platform.
+The [verification workflow](.github/workflows/ci.yml) tests the package on macOS,
+builds the library against installed simulator SDKs, exercises three downstream
+consumers, typechecks the MCP examples and tests the packed server.
+See [release checks](docs/ReleasePlan.md) for visual baselines and device coverage.
 
 ## Contributing
 

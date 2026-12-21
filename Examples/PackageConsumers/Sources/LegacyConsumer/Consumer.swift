@@ -25,7 +25,7 @@ struct Consumer {
         let colors = LubaThemeColors(chartPalette: [.indigo], chartGrid: .gray, chartAxisLabel: .secondary)
         precondition(colors.chartColor(at: 0) == .indigo, "Existing theme initializers must remain available")
         precondition(BrandButtonStyle().foregroundColor(in: LubaButtonStyleContext(isPressed: false, colorScheme: .light)) == .white)
-        precondition(LubaUI.version == "0.3.0")
+        precondition(LubaUI.version == "0.4.0-preview.1")
         print("LegacyConsumer passed")
     }
 }

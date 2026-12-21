@@ -50,7 +50,7 @@ const patternSuggestions: Record<
   card: {
     spacing: ["LubaSpacing.lg (16pt) card padding", "LubaSpacing.sm (8pt) content gaps"],
     colors: ["LubaColors.surface for background", "LubaColors.textPrimary for title", "LubaColors.textSecondary for description"],
-    radius: ["LubaRadius.md (12pt) card corners"],
+    radius: ["LubaRadius.lg (16pt) card corners"],
     typography: ["LubaTypography.headline for title", "LubaTypography.body for content", "LubaTypography.caption for metadata"],
     components: ["LubaCard"],
     primitives: ["lubaPressable for tappable cards", "lubaExpandable for expandable cards", "lubaGlass for glass cards"],
@@ -58,7 +58,7 @@ const patternSuggestions: Record<
   list: {
     spacing: ["LubaSpacing.sm (8pt) between items", "LubaSpacing.lg (16pt) row padding"],
     colors: ["LubaColors.surface for row background", "LubaColors.border for separators"],
-    radius: ["LubaRadius.md (12pt) for row cards"],
+    radius: ["LubaRadius.lg (16pt) for row cards"],
     typography: ["LubaTypography.body for primary text", "LubaTypography.bodySmall for secondary"],
     components: ["LubaCard", "LubaDivider", "LubaAvatar"],
     primitives: ["lubaSwipeable for swipe actions", "lubaPressable for tap actions"],
@@ -68,7 +68,7 @@ const patternSuggestions: Record<
     colors: ["LubaColors.accent for active indicators", "LubaColors.gray200 for tracks"],
     radius: ["LubaRadius.xs (4pt) for skeleton elements"],
     typography: ["LubaTypography.caption for loading labels"],
-    components: ["LubaSpinner", "LubaProgressBar", "LubaCircularProgress", "LubaSkeleton"],
+    components: ["LubaSpinner", "LubaProgress", "LubaSkeleton"],
     primitives: ["lubaShimmerable for shimmer effect"],
   },
   navigation: {
@@ -211,6 +211,7 @@ export function suggestTokens(description: string) {
 
     return {
       matchedPatterns,
+      usage: "Default scale values. In view bodies use @LubaEnvironment private var luba and read luba.spacing, luba.radius, luba.colors and luba.fonts.",
       suggestions: {
         spacing: [...merged.spacing],
         colors: [...merged.colors],
@@ -244,10 +245,10 @@ export function suggestTokens(description: string) {
       composability: (p as Record<string, unknown>).composability,
     })),
     generalGuidance: {
-      spacing: "Use LubaSpacing tokens (xs=4, sm=8, md=12, lg=16, xl=24, xxl=32, xxxl=48, huge=64). All on the 4pt grid.",
-      colors: "Use LubaColors semantic tokens. textPrimary for main text, textSecondary for descriptions, accent for interactive, surface for backgrounds.",
-      radius: "Use LubaRadius tokens (none=0, xs=4, sm=8, md=12, lg=16, xl=24, full=9999). md is the most common for components.",
-      typography: "Use LubaTypography tokens. headline for titles, body for content, caption for metadata, button for actions.",
+      spacing: "Read luba.spacing from @LubaEnvironment. Defaults are xxs=2, xs=4, sm=8, md=12, lg=16, xl=24, xxl=32, xxxl=48 and huge=64.",
+      colors: "Read luba.colors. textPrimary for main text, textSecondary for descriptions, accent for interactive, surface for backgrounds.",
+      radius: "Read luba.radius. Defaults (none=0, xs=4, sm=8, md=12, lg=16, xl=24, full=9999). md is the most common for components.",
+      typography: "Read luba.fonts. headline for titles, body for content, caption for metadata, button for actions.",
     },
   };
 }

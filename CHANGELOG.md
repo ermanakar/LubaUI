@@ -5,6 +5,27 @@ All notable changes to LubaUI are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Generate adaptive palettes, typography, corners and spacing with
+  `.lubaTheme(.brand(hex: 0x6750A4))`. The playground and MCP share the same color fixtures.
+- Try eight interactive [screen patterns](Examples/Patterns) in the showcase.
+  The local MCP preview adds theme generation, patterns, composition guidance,
+  source review and contrast and target checks.
+- Add iOS visual regression fixtures, Swift 6 and public API checks, and
+  tvOS, watchOS and visionOS simulator builds.
+
+### Changed
+
+- Use semantic foregrounds on filled controls, honor increased contrast,
+  and improve text wrapping and target sizes at accessibility sizes.
+- Use native glass on supported 26+ platforms with material and solid fallbacks.
+  Adapt menus, text entry, sliders and swipe actions to available input methods.
+- On iOS, call `LubaAnnounce.layoutChanged(_:)` on the main actor.
+  See [Migrating to 0.4](docs/MigratingTo0.4.md) before upgrading.
+
 ## [0.3.0] — 2026-10-15
 
 ### Changed

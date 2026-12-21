@@ -47,6 +47,21 @@ public enum LubaLongPressTokens {
     public static var progressBackgroundColor: Color { LubaThemeColors.default.fill }
 }
 
+// tvOS uses the remote's Select button and has no pointer travel distance.
+private extension View {
+    @ViewBuilder
+    func lubaHold(duration: Double, perform: @escaping () -> Void,
+                  pressing: @escaping (Bool) -> Void) -> some View {
+        #if os(tvOS)
+        focusable()
+            .onLongPressGesture(minimumDuration: duration, perform: perform, onPressingChanged: pressing)
+        #else
+        onLongPressGesture(minimumDuration: duration, maximumDistance: 50,
+                           perform: perform, onPressingChanged: pressing)
+        #endif
+    }
+}
+
 // MARK: - Long Pressable Modifier
 
 /// Makes any view respond to long press with optional visual progress.
@@ -91,20 +106,9 @@ public struct LubaLongPressableModifier: ViewModifier {
                     }
                 }
             )
-            .onLongPressGesture(
-                minimumDuration: duration,
-                maximumDistance: 50,
-                perform: {
-                    completePress()
-                },
-                onPressingChanged: { pressing in
-                    if pressing {
-                        startPress()
-                    } else {
-                        cancelPress()
-                    }
-                }
-            )
+            .lubaHold(duration: duration, perform: completePress) { pressing in
+                if pressing { startPress() } else { cancelPress() }
+            }
     }
 
     private var progressRing: some View {
@@ -112,7 +116,7 @@ public struct LubaLongPressableModifier: ViewModifier {
             // Background ring
             Circle()
                 .strokeBorder(
-                    LubaLongPressTokens.progressBackgroundColor,
+                    luba.colors.fill,
                     lineWidth: progressSize * LubaLongPressTokens.progressStrokeRatio
                 )
 
@@ -120,7 +124,7 @@ public struct LubaLongPressableModifier: ViewModifier {
             Circle()
                 .trim(from: 0, to: progress)
                 .stroke(
-                    LubaLongPressTokens.progressColor,
+                    luba.colors.accent,
                     style: StrokeStyle(
                         lineWidth: progressSize * LubaLongPressTokens.progressStrokeRatio,
                         lineCap: .round
@@ -216,11 +220,27 @@ public struct LubaLongPressButton: View {
     let label: String?
     let duration: Double
     let size: CGFloat
-    let color: Color
+    private let customColor: Color?
+    private var color: Color { customColor ?? luba.colors.accent }
     let action: () -> Void
 
     @State private var isPressed = false
     @State private var progress: CGFloat = 0
+
+    public init(
+        icon: String,
+        label: String? = nil,
+        duration: Double = LubaLongPressTokens.defaultDuration,
+        size: CGFloat = 56,
+        action: @escaping () -> Void
+    ) {
+        self.icon = icon
+        self.label = label
+        self.duration = max(LubaLongPressTokens.minimumDuration, duration)
+        self.size = size
+        self.customColor = nil
+        self.action = action
+    }
 
     public init(
         icon: String,
@@ -234,7 +254,7 @@ public struct LubaLongPressButton: View {
         self.label = label
         self.duration = max(LubaLongPressTokens.minimumDuration, duration)
         self.size = size
-        self.color = color
+        self.customColor = color
         self.action = action
     }
 
@@ -268,20 +288,9 @@ public struct LubaLongPressButton: View {
             }
             .scaleEffect(luba.motion.pressScale(isPressed ? 0.95 : 1.0))
             .animation(luba.motion.decorative(LubaMotion.pressAnimation), value: isPressed)
-            .onLongPressGesture(
-                minimumDuration: duration,
-                maximumDistance: 50,
-                perform: {
-                    completePress()
-                },
-                onPressingChanged: { pressing in
-                    if pressing {
-                        startPress()
-                    } else {
-                        cancelPress()
-                    }
-                }
-            )
+            .lubaHold(duration: duration, perform: completePress) { pressing in
+                if pressing { startPress() } else { cancelPress() }
+            }
 
             if let label = label {
                 Text(label)

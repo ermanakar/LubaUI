@@ -132,6 +132,7 @@ public struct LubaSpinner: View {
     @LubaEnvironment private var luba
     private let size: CGFloat
     private let style: LubaSpinnerStyle
+    private let inheritsForeground: Bool
 
     @State private var isAnimating = false
 
@@ -141,8 +142,13 @@ public struct LubaSpinner: View {
     ///   - size: Diameter of the spinner.
     ///   - style: Animation style (arc, pulse, dots, or breathe).
     public init(size: CGFloat = LubaSpinnerTokens.defaultSize, style: LubaSpinnerStyle = .arc) {
+        self.init(size: size, style: style, inheritsForeground: false)
+    }
+
+    init(size: CGFloat, style: LubaSpinnerStyle, inheritsForeground: Bool) {
         self.size = size
         self.style = style
+        self.inheritsForeground = inheritsForeground
     }
 
     public var body: some View {
@@ -179,7 +185,7 @@ public struct LubaSpinner: View {
         Circle()
             .trim(from: 0, to: LubaSpinnerTokens.arcTrim)
             .stroke(
-                luba.colors.accent,
+                inheritsForeground ? AnyShapeStyle(.foreground) : AnyShapeStyle(luba.colors.accent),
                 style: StrokeStyle(lineWidth: size * LubaSpinnerTokens.strokeRatio, lineCap: .round)
             )
             .frame(width: size, height: size)

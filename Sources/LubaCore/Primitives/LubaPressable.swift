@@ -23,7 +23,7 @@ import SwiftUI
 
 /// Semantic haptic feedback styles.
 /// Maps intent to physical sensation.
-public enum LubaHapticStyle {
+public enum LubaHapticStyle: Sendable {
     /// Subtle tap — buttons, toggles
     case light
 
@@ -87,6 +87,10 @@ public struct LubaPressableModifier: ViewModifier {
     }
 
     public func body(content: Content) -> some View {
+        #if os(tvOS)
+        Button(action: triggerAction) { content }
+            .buttonStyle(LubaPressableButtonStyle(scale: scale, animation: animation))
+        #else
         content
             .scaleEffect(luba.motion.pressScale(isPressed ? scale : 1.0))
             .animation(luba.motion.decorative(animation), value: isPressed)
@@ -108,6 +112,7 @@ public struct LubaPressableModifier: ViewModifier {
                         }
                     }
             )
+        #endif
     }
 
     private func triggerAction() {
@@ -203,7 +208,7 @@ public struct LubaInteractiveButtonStyle: ButtonStyle {
 
 // PreferenceKey for propagating press state (iOS 16 compatible)
 private struct PressStateKey: PreferenceKey {
-    static var defaultValue: Bool = false
+    static let defaultValue: Bool = false
     static func reduce(value: inout Bool, nextValue: () -> Bool) {
         value = nextValue()
     }

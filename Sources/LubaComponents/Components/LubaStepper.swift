@@ -96,7 +96,7 @@ public struct LubaStepper: View {
             Image(systemName: systemName)
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(isEnabled ? luba.colors.accent : luba.colors.textDisabled)
-                .frame(width: 44, height: 44)
+                .lubaMinTouchTarget(luba)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

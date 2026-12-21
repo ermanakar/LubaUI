@@ -5,7 +5,9 @@
 > MCP server: `claude mcp add lubaui -- npx -y lubaui-mcp@1.4.0` (https://www.npmjs.com/package/lubaui-mcp)
 > Website: https://shopofluba.de/lubaui
 > Repository: https://github.com/ermanakar/LubaUI
-> Last updated: 2026-12-21 (LubaUI 0.3.0; MCP 1.4.0)
+> Published versions are LubaUI 0.3.0 and MCP 1.4.0.
+> Source preview only — LubaUI 0.4.0-preview.1 and MCP 1.5.0-preview.1.
+> Check the app's package pin before suggesting preview APIs.
 
 ---
 
@@ -433,7 +435,10 @@ members default to forwarding to them.
 
 ### Pattern 4b: Theming an App
 ```swift
-// One brand color derives the accent ramp, focus border, info color, chart lead.
+// 0.4 preview. Generates light, dark and increased-contrast palettes.
+RootView().lubaTheme(.brand(hex: 0x6750A4, personality: .rounded, density: .comfortable))
+
+// 0.3 or later. One brand color derives the accent ramp, focus border, info color, chart lead.
 RootView().lubaTheme(LubaThemeConfiguration(colors: .accented(Color(hex: 0x2F5FD0))))
 
 // Palette-only override for a subtree; typography/spacing/radius are inherited.
@@ -445,6 +450,7 @@ Semantic roles: `accent`/`accentHover`/`accentSubtle`/`textOnAccent`,
 `textPrimary`/`textSecondary`/`textTertiary`/`textDisabled`,
 `border`/`borderStrong`/`borderFocused`/`divider`/`fill`,
 `success`/`warning`/`error`/`info` (+ `…Subtle`),
+`textOnSuccess`/`textOnWarning`/`textOnError` (0.4 preview),
 `chartPalette`/`chartGrid`/`chartAxisLabel`, `glassBorder`/`glassShadow`.
 
 ### Pattern 5: Semantic Token Usage
@@ -547,7 +553,7 @@ LubaSheetHeader("Title", useGlass: true) { dismiss() }
 LubaTabs(selection: $tab, tabs: tabs, useGlass: true)
 ```
 
-All OS versions: SwiftUI materials. Native Liquid Glass is not implemented; isInteractive and lubaGlassContainer are currently no-ops. Solid fallback for reduceTransparency/highContrastMode.
+0.4 preview with Swift 6.2 and matching SDKs uses native Liquid Glass on iOS, macOS, tvOS and watchOS 26+. Material fallbacks apply on older systems and visionOS. watchOS 9, Reduce Transparency and increased contrast use solid surfaces.
 
 ---
 
@@ -559,7 +565,13 @@ LubaUI has an MCP server (`lubaui-mcp` on npm) that makes the design system quer
 claude mcp add lubaui -- npx -y lubaui-mcp@1.4.0
 ```
 
-**10 tools:** lookup_token, lookup_component, lookup_primitive, lookup_components, lookup_tokens, validate_spacing, validate_radius, get_color_palette, suggest_tokens, plan_migration
+**10 published tools** — lookup_token, lookup_component, lookup_primitive, lookup_components, lookup_tokens, validate_spacing, validate_radius, get_color_palette, suggest_tokens, plan_migration
+
+The local 1.5 preview adds generate_theme, get_pattern, suggest_composition,
+audit_view and check_accessibility. See mcp-server/README.md for setup.
+Source checks are heuristics. Verify the rendered app with Dynamic Type and
+VoiceOver before describing it as accessible. Eight complete examples live
+in Examples/Patterns, with local demo state and no backend.
 
 **4 resources:** lubaui://reference/full, lubaui://tokens/all, lubaui://architecture, lubaui://components
 

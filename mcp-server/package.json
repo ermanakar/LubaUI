@@ -1,7 +1,7 @@
 {
   "name": "lubaui-mcp",
-  "version": "1.4.0",
-  "description": "MCP server for the LubaUI design system — makes tokens, components, and primitives queryable by AI assistants",
+  "version": "1.5.0-preview.1",
+  "description": "Local MCP tools for LubaUI SwiftUI themes, screen patterns, accessibility checks and design tokens",
   "type": "module",
   "bin": {
     "lubaui-mcp": "bin/lubaui-mcp.js"
@@ -15,7 +15,8 @@
     "build": "tsc",
     "start": "tsx src/index.ts",
     "prepublishOnly": "npm test",
-    "test": "npm run build && node --test tests/*.test.mjs"
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "test:swift": "node tests/check-examples.mjs"
   },
   "keywords": [
     "mcp",
@@ -35,15 +36,15 @@
     "directory": "mcp-server"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1",
-    "zod": "^3.25.0 || ^4.0.0"
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.5.0",
-    "@types/node": "^22.0.0"
+    "typescript": "^5.5.0"
   }
 }

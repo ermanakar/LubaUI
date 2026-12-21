@@ -61,7 +61,16 @@ public struct LubaTextArea: View {
                 .foregroundStyle(luba.colors.textSecondary)
 
             ZStack(alignment: .topLeading) {
+                #if os(tvOS) || os(watchOS)
+                // The system keyboard supports TextField but has no TextEditor on these platforms.
+                TextField(placeholder, text: $text)
+                    .accessibilityLabel(label)
+                    .font(luba.fonts.body)
+                    .focused($isFocused)
+                    .padding(luba.spacing.sm)
+                #else
                 TextEditor(text: $text)
+                    .accessibilityLabel(label)
                     .font(luba.fonts.body)
                     .focused($isFocused)
                     .frame(minHeight: minHeight)
@@ -76,7 +85,9 @@ public struct LubaTextArea: View {
                         .padding(.top, 8)
                         .padding(.leading, 4)
                         .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
+                #endif
             }
             .background(luba.colors.surface)
             .clipShape(RoundedRectangle(cornerRadius: luba.radius.md, style: .continuous))

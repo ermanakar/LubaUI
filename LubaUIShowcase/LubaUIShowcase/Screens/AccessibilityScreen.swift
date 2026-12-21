@@ -10,6 +10,8 @@ import LubaUI
 
 struct AccessibilityScreen: View {
     @State private var announceText = ""
+    @Environment(\.colorScheme) private var scheme
+    @LubaEnvironment private var luba
 
     var body: some View {
         ShowcaseScreen("Accessibility") {
@@ -22,7 +24,7 @@ struct AccessibilityScreen: View {
             DemoSection(title: "Component A11y") {
                 LubaCard(elevation: .flat, style: .outlined) {
                     VStack(alignment: .leading, spacing: LubaSpacing.md) {
-                        Text("Every LubaUI component includes accessibility out of the box:")
+                        Text("Explore the accessibility behavior of these controls.")
                             .font(LubaTypography.body)
                             .foregroundStyle(LubaColors.textSecondary)
 
@@ -41,29 +43,32 @@ struct AccessibilityScreen: View {
                     VStack(spacing: LubaSpacing.lg) {
                         contrastRow(
                             name: "textPrimary / background",
-                            fg: LubaColors.textPrimary,
-                            bg: LubaColors.background
+                            fg: luba.colors.textPrimary,
+                            bg: luba.colors.background
                         )
                         contrastRow(
                             name: "textSecondary / background",
-                            fg: LubaColors.textSecondary,
-                            bg: LubaColors.background
+                            fg: luba.colors.textSecondary,
+                            bg: luba.colors.background
                         )
                         contrastRow(
                             name: "textTertiary / background",
-                            fg: LubaColors.textTertiary,
-                            bg: LubaColors.background
+                            fg: luba.colors.textTertiary,
+                            bg: luba.colors.background
                         )
                         contrastRow(
                             name: "accent / background",
-                            fg: LubaColors.accent,
-                            bg: LubaColors.background
+                            fg: luba.colors.accent,
+                            bg: luba.colors.background
                         )
                         contrastRow(
                             name: "textOnAccent / accent",
-                            fg: LubaColors.textOnAccent,
-                            bg: LubaColors.accent
+                            fg: luba.colors.textOnAccent,
+                            bg: luba.colors.accent
                         )
+                        contrastRow(name: "Success badge", fg: luba.colors.textOnSuccess, bg: luba.colors.success)
+                        contrastRow(name: "Warning badge", fg: luba.colors.textOnWarning, bg: luba.colors.warning)
+                        contrastRow(name: "Error badge", fg: luba.colors.textOnError, bg: luba.colors.error)
                     }
                 }
             }
@@ -79,7 +84,7 @@ struct AccessibilityScreen: View {
                         }
                         .frame(maxWidth: .infinity)
 
-                        Text("Apple HIG recommends 44pt minimum. LubaUI enforces this on all interactive components. The accessible preset increases it to 48pt.")
+                        Text("The default target is 44 pt. The accessible preset increases it to 48 pt. Test each screen at its narrowest width.")
                             .font(LubaTypography.caption)
                             .foregroundStyle(LubaColors.textSecondary)
                     }
@@ -177,7 +182,7 @@ struct AccessibilityScreen: View {
             PhilosophyCard(
                 icon: "accessibility",
                 title: "No One Left Behind",
-                description: "Accessibility isn't an afterthought — it's built into every component. Touch targets, contrast ratios, VoiceOver labels, and reduced motion are all handled automatically. Your app is accessible by default."
+                description: "Check your own labels and layouts with VoiceOver, Reduce Motion, Increase Contrast and larger text sizes."
             )
         }
     }
@@ -200,9 +205,9 @@ struct AccessibilityScreen: View {
     }
 
     private func contrastRow(name: String, fg: Color, bg: Color) -> some View {
-        let ratio = LubaContrast.contrastRatio(foreground: fg, background: bg)
-        let passesAA = LubaContrast.meetsAA(foreground: fg, background: bg)
-        let passesAAA = LubaContrast.meetsAAA(foreground: fg, background: bg)
+        let ratio = LubaContrast.contrastRatio(foreground: fg, background: bg, canvas: luba.colors.surface, scheme: scheme)
+        let passesAA = ratio >= 4.5
+        let passesAAA = ratio >= 7
 
         return HStack(spacing: LubaSpacing.md) {
             ZStack {
@@ -237,7 +242,8 @@ struct AccessibilityScreen: View {
     }
 
     private func resultBadge(_ level: String, passes: Bool) -> some View {
-        Text(level)
+        Label(level, systemImage: passes ? "checkmark" : "xmark")
+            .accessibilityLabel("\(level) \(passes ? "pass" : "fail")")
             .font(LubaTypography.caption)
             .foregroundStyle(passes ? LubaColors.success : LubaColors.error)
             .padding(.horizontal, LubaSpacing.sm)

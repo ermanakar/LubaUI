@@ -14,7 +14,7 @@ fi
 swift run --package-path "$consumer_package" --scratch-path "$consumer_build/full" ComponentsConsumer
 swift run --package-path "$consumer_package" --scratch-path "$consumer_build/full" LegacyConsumer
 
-if rg -n '^import Charts$' Sources; then
+if grep -rn --include='*.swift' '^import Charts$' Sources; then
     echo "Retired chart framework dependency remains in the package" >&2
     exit 1
 fi

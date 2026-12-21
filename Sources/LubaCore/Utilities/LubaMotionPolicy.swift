@@ -32,7 +32,7 @@ import SwiftUI
 ///         .animation(luba.motion.interaction(LubaMotion.pressAnimation), value: isPressed)
 /// }
 /// ```
-public struct LubaMotionPolicy: Equatable {
+public struct LubaMotionPolicy: Equatable, Sendable {
 
     /// Whether animations are enabled at all (`LubaConfig.animationsEnabled`).
     public let animationsEnabled: Bool

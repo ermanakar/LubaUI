@@ -23,11 +23,11 @@
 /// import LubaUI
 ///
 /// Text(LubaUI.name)       // "LubaUI"
-/// Text(LubaUI.version)    // "0.3.0"
+/// Text(LubaUI.version)    // "0.4.0-preview.1"
 /// ```
 public enum LubaUI {
     /// The current library version.
-    public static let version = "0.3.0"
+    public static let version = "0.4.0-preview.1"
 
     /// The library name.
     public static let name = "LubaUI"

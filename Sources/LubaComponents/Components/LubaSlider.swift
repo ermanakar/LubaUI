@@ -53,7 +53,7 @@ public struct LubaSlider: View {
     ) {
         self._value = value
         self.range = range
-        self.step = step
+        self.step = step.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
         self.label = label
         self.showValue = showValue
         self.isDisabled = isDisabled
@@ -65,14 +65,15 @@ public struct LubaSlider: View {
             sliderTrack
         }
         .opacity(isDisabled ? LubaMotion.disabledOpacity : 1)
+        .disabled(isDisabled)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label ?? LubaStrings.slider)
         .accessibilityValue(formattedValue)
         .accessibilityAdjustableAction { direction in
-            let stepSize = step ?? (range.upperBound - range.lowerBound) / 10
+            guard !isDisabled else { return }
             switch direction {
-            case .increment: value = min(range.upperBound, value + stepSize)
-            case .decrement: value = max(range.lowerBound, value - stepSize)
+            case .increment: adjust(by: 1)
+            case .decrement: adjust(by: -1)
             @unknown default: break
             }
         }
@@ -131,8 +132,15 @@ public struct LubaSlider: View {
                     .offset(x: thumbOffset(for: geometry.size.width))
                     .animation(luba.motion.decorative(LubaMotion.micro), value: isDragging)
             }
-            // Full-width touch target for better interaction
+            .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
+            #if os(tvOS)
+            .focusable(!isDisabled)
+            .onMoveCommand { direction in
+                if direction == .right { adjust(by: 1) }
+                if direction == .left { adjust(by: -1) }
+            }
+            #else
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { gesture in
@@ -144,8 +152,9 @@ public struct LubaSlider: View {
                         isDragging = false
                     }
             )
+            #endif
         }
-        .frame(height: LubaSliderTokens.thumbSize)
+        .frame(height: max(LubaSliderTokens.thumbSize, luba.minimumTouchTarget))
     }
 
     // MARK: - Calculations
@@ -158,23 +167,34 @@ public struct LubaSlider: View {
         }
     }
 
+    private func adjust(by direction: Double) {
+        guard !isDisabled else { return }
+        let delta = step ?? (range.upperBound - range.lowerBound) / 10
+        value = min(range.upperBound, max(range.lowerBound, value + delta * direction))
+    }
+
+    private var fraction: CGFloat {
+        let span = range.upperBound - range.lowerBound
+        guard span > 0 else { return 0 }
+        return CGFloat(min(1, max(0, (value - range.lowerBound) / span)))
+    }
+
     private func filledWidth(for totalWidth: CGFloat) -> CGFloat {
-        let percentage = (value - range.lowerBound) / (range.upperBound - range.lowerBound)
-        return totalWidth * CGFloat(percentage)
+        totalWidth * fraction
     }
 
     private func thumbOffset(for totalWidth: CGFloat) -> CGFloat {
-        let percentage = (value - range.lowerBound) / (range.upperBound - range.lowerBound)
-        return (totalWidth - LubaSliderTokens.thumbSize) * CGFloat(percentage)
+        max(0, totalWidth - LubaSliderTokens.thumbSize) * fraction
     }
 
     private func updateValue(for position: CGFloat, in totalWidth: CGFloat) {
+        guard totalWidth > 0 else { return }
         let percentage = max(0, min(1, position / totalWidth))
         var newValue = range.lowerBound + (range.upperBound - range.lowerBound) * Double(percentage)
 
         // Apply step if specified
         if let step = step {
-            newValue = (newValue / step).rounded() * step
+            newValue = range.lowerBound + ((newValue - range.lowerBound) / step).rounded() * step
         }
 
         // Clamp to range
