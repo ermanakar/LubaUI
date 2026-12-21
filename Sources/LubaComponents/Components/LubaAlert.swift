@@ -107,6 +107,7 @@ public struct LubaAlert: View {
                 .font(.system(size: LubaAlertTokens.iconSize, weight: .medium))
                 .foregroundStyle(style.color(luba.colors))
                 .frame(width: LubaAlertTokens.iconFrameWidth)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
                 if let title = title {
@@ -119,6 +120,8 @@ public struct LubaAlert: View {
                     .font(luba.fonts.bodySmall)
                     .foregroundStyle(luba.colors.textSecondary)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(LubaStrings.statusMessage(style.role, [title, message].compactMap { $0 }.joined(separator: ". ")))
 
             Spacer(minLength: 0)
 
@@ -142,9 +145,7 @@ public struct LubaAlert: View {
         if useGlass {
             content
                 .lubaGlass(.regular, tint: style.color(luba.colors), cornerRadius: luba.radius.md)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(LubaStrings.statusMessage(style.role, message))
-                .accessibilityAddTraits(isDismissible ? .isButton : .isStaticText)
+                .accessibilityElement(children: .contain)
         } else {
             content
                 .background(style.backgroundColor(luba.colors))
@@ -153,9 +154,7 @@ public struct LubaAlert: View {
                     RoundedRectangle(cornerRadius: luba.radius.md, style: .continuous)
                         .strokeBorder(style.color(luba.colors).opacity(0.2), lineWidth: 1)
                 )
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(LubaStrings.statusMessage(style.role, message))
-                .accessibilityAddTraits(isDismissible ? .isButton : .isStaticText)
+                .accessibilityElement(children: .contain)
         }
     }
 
@@ -164,14 +163,6 @@ public struct LubaAlert: View {
             luba.haptics.trigger(.light)
         }
         onDismiss?()
-    }
-}
-
-// MARK: - Accessibility
-
-private extension LubaAlertStyle {
-    var accessibilityPrefix: String {
-        LubaStrings.statusPrefix(role)
     }
 }
 

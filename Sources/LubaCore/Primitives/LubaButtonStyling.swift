@@ -223,7 +223,7 @@ public struct LubaDestructiveStyle: LubaButtonStyling {
     public init() {}
 
     public func foregroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
-        .white
+        foregroundColor(in: LubaButtonStyleContext(isPressed: isPressed, colorScheme: colorScheme))
     }
 
     public func backgroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
@@ -235,12 +235,11 @@ public struct LubaDestructiveStyle: LubaButtonStyling {
     }
 
     public func foregroundColor(in context: LubaButtonStyleContext) -> Color {
-        .white
+        context.colors.textOnError
     }
 
     public func backgroundColor(in context: LubaButtonStyleContext) -> Color {
-        let base = context.colors.error
-        return context.isPressed ? base.opacity(0.85) : base
+        context.isPressed ? context.colors.errorHover : context.colors.error
     }
 
     public func borderColor(in context: LubaButtonStyleContext) -> Color? {

@@ -17,6 +17,8 @@ import {
 } from "./tools/lookup.js";
 import { validateSpacing, validateRadius } from "./tools/validate.js";
 import { suggestTokens } from "./tools/suggest.js";
+import { registerAuthoringTools } from "./tools/authoring.js";
+import { patternIndex } from "./tools/patterns.js";
 import { planMigration } from "./tools/migrate.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -30,7 +32,24 @@ const server = new McpServer({
   version: pkg.version,
 });
 
+const library = {
+  libraryVersion: "0.4.0-preview.1",
+  libraryStatus: "preview",
+  latestStable: "0.3.0",
+  libraryNotes: "Use this checkout for brand themes, adaptive status colors, native glass on supported SDKs and screen examples. Released LubaUI 0.3.0 pairs with MCP 1.4.0.",
+  patterns: patternIndex,
+  authoring: {
+    generate_theme: "Create a .brand(...) theme from a six-digit sRGB accent and optional personality and density.",
+    get_pattern: "List examples or return one complete SwiftUI screen by id.",
+    suggest_composition: "Find patterns and interactions from an English description.",
+    audit_view: "Review a SwiftUI source string for common mistakes and theme bypasses.",
+    check_accessibility: "Check explicit foreground/background pairs and measured touch targets.",
+  },
+};
+
 // --- Tools ---
+
+registerAuthoringTools(server);
 
 server.tool(
   "lookup_token",
@@ -245,10 +264,8 @@ server.resource(
     const fullReference = {
       system: "LubaUI Design System",
       version: pkg.version,
-      libraryVersion: "0.3.0",
-      libraryStatus: "released",
+      ...library,
       products: ["LubaCore", "LubaComponents", "LubaUI"],
-      libraryNotes: "0.3.0: Core and Components are independently selectable; LubaUI re-exports both. Chart APIs are removed; use native Swift Charts. Theme palette helpers remain. Includes config inheritance, haptic policy, and touch-target fixes. See CHANGELOG.md.",
       philosophy:
         "Composability over inheritance. Behaviors are extracted into primitives (modifiers) so any view can gain interactive powers without subclassing. Every magic number has a name, a token, and documented rationale.",
       platforms: "iOS 16+, macOS 13+, watchOS 9+, tvOS 16+, visionOS 1.0+",
@@ -280,7 +297,7 @@ server.resource(
           approach: "Greyscale-first with organic sage green accent",
           adaptive: "All colors use LubaColors.adaptive(light:dark:) for automatic light/dark mode",
           surfaceHierarchy: "background → surface → surfaceSecondary → surfaceTertiary",
-          accentColor: "Sage green (#5F7360 light / #9AB897 dark) — WCAG AA compliant",
+          accentColor: "Sage green (#5F7360 light / #9AB897 dark). Use generate_theme for custom palettes.",
         },
         motionSystems: {
           LubaMotion: "Motion constants — neutralize decorative transforms with luba.motion.pressScale or motionAmount.",
@@ -321,6 +338,7 @@ server.resource(
       }),
 
       summary: {
+        totalPatterns: patternIndex.length,
         totalComponents: componentsData.length,
         totalPrimitives: primitivesData.length,
         componentNames: componentsData.map((c: { name: string }) => c.name),
@@ -363,8 +381,7 @@ server.resource(
   { description: "LubaUI design system architecture — three-tier token system, design philosophy, and conventions" },
   async () => {
     const architecture = {
-      libraryVersion: "0.3.0",
-      libraryStatus: "released",
+      ...library,
       products: {
         LubaCore: "Theme, tokens, localization, motion, haptics, and interaction primitives. No component target.",
         LubaComponents: "Ready-made views and component tokens; depends on and re-exports LubaCore.",
@@ -394,7 +411,7 @@ server.resource(
         approach: "Greyscale-first with organic sage green accent",
         adaptive: "All colors use LubaColors.adaptive(light:dark:) for automatic light/dark mode",
         surfaceHierarchy: "background → surface → surfaceSecondary → surfaceTertiary",
-        accentColor: "Sage green (#5F7360 light / #9AB897 dark) — WCAG AA compliant",
+        accentColor: "Sage green (#5F7360 light / #9AB897 dark). Use generate_theme for custom palettes.",
       },
       spacingGrid: "4pt base grid. Named tokens: xxs(2, half-grid exception), xs(4), sm(8), md(12), lg(16), xl(24), xxl(32), xxxl(48), huge(64)",
       radiusScale: "none(0), xs(4), sm(8), md(12), lg(16), xl(24), full(9999)",

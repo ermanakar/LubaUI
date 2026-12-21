@@ -21,6 +21,7 @@ hands back a ``LubaContext`` with everything already resolved for the subtree.
 ```swift
 struct MyRow: View {
     @LubaEnvironment private var luba
+    let isActive: Bool
 
     var body: some View {
         Text("Hello")
@@ -40,6 +41,33 @@ and `ButtonStyle`.
 > from `luba.fonts` — never from the ``LubaColors`` or ``LubaTypography`` statics.
 > The statics are the *authoring* source of truth and supply the theme's defaults;
 > reading them directly is what stops `.lubaTheme(…)` from reaching the pixels.
+
+### Generate a brand theme
+
+The 0.4 preview accepts a 24-bit sRGB seed or a SwiftUI color. Install
+the theme above the views that read it.
+
+```swift
+ContentView()
+    .lubaTheme(.brand(hex: 0x6750A4, personality: .editorial, density: .compact))
+
+SettingsView()
+    .lubaTheme(.brand(accent: Color(hex: 0x2F5FD0), personality: .rounded, density: .comfortable))
+```
+
+Choose `.rounded`, `.minimal` or `.editorial` for typography and corner
+radii. The editorial style uses a serif face for titles. All three preserve
+monospaced code, Dynamic Type and the configured bold setting. Spacing
+can be `.compact`, `.comfortable` or `.spacious`. Density leaves minimum
+touch targets intact.
+
+The generator evaluates each appearance independently. It adjusts foreground
+roles toward black in light mode and white in dark mode to reach 4.5:1
+against the corresponding subtle fill and the deepest stock surface.
+The generated Increase Contrast variant targets 7:1 for those pairs.
+Inspect resolved sRGB values with `LubaBrandPalette(hex:dark:highContrast:)`.
+Composed controls, materials, custom surfaces and disabled states still
+need testing in context.
 
 ### Theming
 
@@ -77,6 +105,21 @@ change only the palette and keep the inherited typography, spacing, and radii:
 PromoBanner().lubaTheme(colors: .accented(.orange))
 ```
 
+The `.accented` helper preserves the exact seed and chooses the label color
+for its solid fill when `onAccent` is omitted. For custom accent colors, check
+the result on every surface where the accent itself appears as text.
+
+Solid status fills choose black or white labels in each appearance. A
+custom palette can override those choices with
+`colors.statusForegrounds(success:warning:error:)`. Check each custom
+foreground against its fill, including pressed destructive controls.
+
+The palette-only modifier replaces the entire inherited palette, including
+its high-contrast variant. To use an alternate palette, supply
+`highContrastColors` in `LubaThemeConfiguration`. The library's default
+theme and generated themes already include one. Increase Contrast or
+`highContrastMode` selects this palette through `luba.colors`.
+
 #### Semantic roles
 
 | Group | Roles |
@@ -85,15 +128,13 @@ PromoBanner().lubaTheme(colors: .accented(.orange))
 | Surfaces | `background`, `surface`, `surfaceSecondary` (`surfaceElevated`), `surfaceTertiary`, `surfaceHover` |
 | Text | `textPrimary`, `textSecondary`, `textTertiary`, `textDisabled` |
 | Lines | `border`, `borderStrong`, `borderFocused`, `divider`, `fill` |
-| Status | `success`, `warning`, `error`, `info` (+ each `…Subtle`) |
+| Status | `success`, `warning`, `error`, `info` (+ each `…Subtle`), `textOnSuccess`, `textOnWarning`, `textOnError` |
 | Custom chart colors (compatibility) | `chartPalette`, `chartGrid`, `chartAxisLabel` |
 | Glass | `glassBorder`, `glassShadow` |
 
-Every role in that table is read by at least one component, with two deliberate
-exceptions — `background` and `surfaceTertiary` are there for **your** views to
-use. LubaUI components sit *on* a page; the library never paints a full one.
-(`primary` and `secondary` are older aliases, kept so existing themes compile.)
-A test enforces the rest, so a role can't quietly go unwired.
+Use `background` and `surfaceTertiary` for page and nested surfaces in
+your app. Chart helpers and legacy `primary` and `secondary` roles remain
+available for existing custom themes.
 
 Status roles are addressable programmatically via ``LubaStatusRole``:
 
@@ -120,8 +161,10 @@ The closure receives the configuration inherited from the enclosing subtree, so
 nested calls compose rather than resetting to global defaults.
 
 **Precedence:** the nearest `.lubaConfig(…)` ancestor wins. With no ancestor,
-components fall back to `LubaConfig.shared`, read live — mutating the singleton
-affects views that have not been given their own value.
+components fall back to `LubaConfig.shared`. Reads and replacements of this
+value are synchronized. Set it at startup. Use environment configuration to
+drive live changes within a screen and avoid competing read-modify-write
+operations on the global fallback.
 
 **Built-in presets:**
 
@@ -143,7 +186,7 @@ affects views that have not been given their own value.
 - `animationSpeed` — Global speed multiplier
 
 **Accessibility:**
-- `highContrastMode` — Stronger contrast; forces solid glass fallbacks
+- `highContrastMode` — Select the alternate palette when present and force solid glass fallbacks
 - `useBoldText` — Bump every font weight one step
 - `minimumTouchTarget` — Minimum interactive area (default: 44pt)
 

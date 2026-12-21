@@ -1,10 +1,14 @@
 # Glass Effects
 
-Apply frosted glass surfaces using SwiftUI materials, with an opaque accessibility fallback.
+Apply native Liquid Glass or a platform fallback to a control or surface.
 
 ## Overview
 
-The glass primitive provides translucent blur effects that adapt to the platform and user's accessibility settings. It uses SwiftUI materials on every supported OS version. Native Liquid Glass is not implemented; the `isInteractive` parameter currently has no effect.
+With Swift 6.2 or newer and the matching SDK, `.lubaGlass()` uses
+native Liquid Glass on iOS, macOS, watchOS and tvOS 26 or newer.
+Older systems and visionOS use SwiftUI materials where available.
+watchOS 9 uses an opaque surface. Pass `isInteractive: true` to
+enable interaction on native glass when decorative motion is allowed.
 
 ### Basic Usage
 
@@ -18,7 +22,9 @@ Text("Floating label")
 
 ### Intensity Levels
 
-Three intensity levels control the blur strength and opacity:
+On native glass, `.subtle` selects clear glass, `.regular` selects
+regular glass, and `.prominent` adds a surface tint unless you supply
+a custom tint. Material fallbacks use three different blur intensities.
 
 | Style | Use Case |
 |-------|----------|
@@ -69,11 +75,22 @@ LubaToast("Message", useGlass: true)
 
 ### Accessibility Fallbacks
 
-When the user enables **Reduce Transparency** or when `LubaConfig.highContrastMode` is active, glass effects automatically fall back to a solid opaque surface. Check contrast with your actual foreground colors and content.
+Reduce Transparency, Increase Contrast or `LubaConfig.highContrastMode`
+select a solid surface with a border. Supply an opaque `surface` in custom
+themes and check your foreground colors against the resulting background.
 
 ### Glass Containers
 
-`.lubaGlassContainer()` is a compatibility placeholder. It currently returns its content unchanged on every OS version and does not merge overlapping glass surfaces.
+`.lubaGlassContainer()` groups nearby native glass effects for shared
+compositing. Material and solid fallbacks preserve the original layout.
+
+```swift
+HStack {
+    LubaButton("Add", style: .glass) { }
+    LubaButton("Edit", style: .glass) { }
+}
+.lubaGlassContainer()
+```
 
 ## Topics
 

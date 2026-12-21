@@ -1,10 +1,65 @@
 # Release procedure
 
-This procedure covers LubaUI **0.3.0** and MCP **1.4.0**. It is a maintainer
-checklist, not a record of publication status. Verify GitHub releases and the
-npm registry for the published artifacts.
+## 0.4 source preview
 
-## Release scope
+The Swift and MCP previews are separate candidates. Review the
+[migration guide](MigratingTo0.4.md) and [changelog](../CHANGELOG.md).
+Check the Swift tag, npm archive and website separately when releasing.
+Keep published setup instructions on the last verified versions until
+each new artifact can be installed from its public location.
+
+### Local verification
+
+From the package root with Xcode selected and Node.js 20+ installed, run
+
+```bash
+swift test
+swift build -Xswiftc -swift-version -Xswiftc 6
+swift package diagnose-api-breaking-changes 0.3.0
+bash Scripts/check-examples.sh
+bash Scripts/check-consumers.sh
+bash Scripts/check-platforms.sh --require-all
+npm ci --prefix mcp-server
+npm test --prefix mcp-server
+npm audit --prefix mcp-server
+node mcp-server/tests/check-examples.mjs
+```
+
+Compare all three macOS products to the 0.3.0 tag and review the iOS
+main-actor change separately. Build the showcase for iPhone, check all
+eight screens and repeat the keyboard and accessibility checks in an
+isolated app checkout. For a Wirkraum trial, run
+`python3 Scripts/prepare-wirkraum-check.py /path/to/app --use-library-fields`.
+Open the printed folder's `ios/Wirkraum.xcodeproj`. Only the copied app
+sources and project should be edited. Data and tests link to the original.
+Compare address entry, delayed coordinate focus, the primary flow at AX3
+and light and dark accessibility audits. Keep the shipping pin unchanged
+until an app upgrade has its own review.
+
+### Visual regression
+
+Run `xcrun simctl list devices available` and choose an iPhone 17 Pro on
+iOS 26.5. Pass its UDID to `bash Scripts/check-visuals.sh --check UDID`.
+The reference images in [Tests/VisualBaselines](../Tests/VisualBaselines)
+cover two themes, both appearances and two text sizes at 360 points.
+Any size change or more than 0.2% of pixels changing by over eight levels
+per channel fails the comparison. Review changed labels, contrast and
+spacing before using `--record` on that reference simulator. Include the
+reviewed PNG changes with the code that required them. On another runtime,
+`--capture` checks attachment count, text growth and distinct surfaces.
+It leaves the references intact. CI reports when it uses this fallback.
+
+Before tagging, confirm CI on the exact commit, test physical devices with
+VoiceOver, Reduce Motion, Increase Contrast and Reduce Transparency, and
+check TV remote focus, watch input and spatial presentation. Build DocC.
+Verify both published and local setup examples, audit the packed server and
+compare playground exports with the Swift and MCP fixtures. Record any
+remaining exceptions with the candidate. A simulator build alone provides
+no evidence of physical input behavior.
+
+## Historical procedure for Swift 0.3.0 and MCP 1.4.0
+
+### Release scope
 
 - **LubaCore** supplies tokens, themes, configuration, motion, accessibility,
   localization, and interaction primitives without the component catalog.
@@ -21,7 +76,7 @@ Read the [migration guide](MigratingTo0.3.md) and [changelog](../CHANGELOG.md)
 for breaking chart removals and behavior changes. Module separation does not
 establish a particular reduction in final application binary size.
 
-## Release checks
+### Release checks
 
 - [ ] Review the final source and run CI on its exact commit, including the
   older pinned Xcode toolchain, Swift tests, downstream consumers, iOS build,
@@ -43,7 +98,7 @@ the public release assets. CI and application validation are evidence for the
 checked configurations, not a claim that every Apple platform or assistive
 technology has been fully audited.
 
-## Publication sequence
+### Publication sequence
 
 1. Commit and push the reviewed source, then wait for CI on that exact commit.
 2. Commit the final changelog and reference metadata from preview to released.

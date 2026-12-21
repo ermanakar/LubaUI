@@ -3,7 +3,7 @@
 //  LubaUI
 //
 //  Composable glass/frosted effect primitive.
-//  Uses SwiftUI materials on all supported OS versions; native Liquid Glass is not implemented.
+//  Uses native Liquid Glass on supported systems with a material or opaque fallback.
 //
 //  Usage:
 //  ```swift
@@ -64,7 +64,7 @@ public enum LubaGlassTokens {
 /// Visual intensity levels for glass effects.
 /// Smaller/navigation elements should use .subtle or .regular.
 /// Only large prominent surfaces should use .prominent.
-public enum LubaGlassStyle {
+public enum LubaGlassStyle: Sendable {
     /// Light frosting — toolbar overlays, floating action buttons
     case subtle
 
@@ -74,7 +74,8 @@ public enum LubaGlassStyle {
     /// Heavy glass — prominent panels, modal backgrounds
     case prominent
 
-    /// The SwiftUI Material used on every supported OS version
+    /// The SwiftUI material for systems without Liquid Glass.
+    @available(watchOS 10.0, *)
     var fallbackMaterial: Material {
         switch self {
         case .subtle: return .ultraThinMaterial
@@ -87,7 +88,7 @@ public enum LubaGlassStyle {
 // MARK: - Glass Modifier
 
 /// Applies a glass/frosted effect to any view.
-/// Uses SwiftUI materials on all supported OS versions; native Liquid Glass is not implemented.
+/// Uses native Liquid Glass on supported systems with a material or opaque fallback.
 /// Provides a solid opaque fallback when Reduce Transparency or
 /// High Contrast Mode is active.
 public struct LubaGlassModifier: ViewModifier {
@@ -114,11 +115,43 @@ public struct LubaGlassModifier: ViewModifier {
 
     public func body(content: Content) -> some View {
         if shouldUseSolidFallback {
-            content
-                .background(solidFallbackBackground)
-                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            opaqueSurface(content)
         } else {
+            translucentSurface(content)
+        }
+    }
+
+    private func opaqueSurface(_ content: Content) -> some View {
+        content
+            .background(solidFallbackBackground)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func translucentSurface(_ content: Content) -> some View {
+        #if compiler(>=6.2) && !os(visionOS)
+        if #available(iOS 26, macOS 26, tvOS 26, watchOS 26, *) {
+            let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            let base: Glass = style == .subtle ? .clear : .regular
+            let color = tint ?? (style == .prominent ? luba.colors.surface.opacity(0.35) : nil)
+            content.glassEffect(
+                base.tint(color).interactive(isInteractive && luba.motion.allowsDecorativeMotion),
+                in: shape
+            )
+        } else {
+            legacySurface(content)
+        }
+        #else
+        legacySurface(content)
+        #endif
+    }
+
+    @ViewBuilder
+    private func legacySurface(_ content: Content) -> some View {
+        if #available(watchOS 10, *) {
             fallbackMaterialGlass(content: content)
+        } else {
+            opaqueSurface(content)
         }
     }
 
@@ -143,7 +176,7 @@ public struct LubaGlassModifier: ViewModifier {
 
     // MARK: - Material Rendering
 
-    /// Material-based glass rendering for all supported versions
+    @available(watchOS 10.0, *)
     @ViewBuilder
     private func fallbackMaterialGlass(content: Content) -> some View {
         content
@@ -195,7 +228,7 @@ public struct LubaGlassModifier: ViewModifier {
 public extension View {
     /// Apply a glass/frosted effect to this view.
     ///
-    /// Uses SwiftUI materials on all supported OS versions; native Liquid Glass is not implemented.
+    /// Uses native Liquid Glass on supported systems with a material or opaque fallback.
     /// Provides a solid opaque fallback when Reduce Transparency or
     /// High Contrast Mode is active.
     ///
@@ -203,7 +236,7 @@ public extension View {
     ///   - style: Glass intensity (.subtle, .regular, .prominent)
     ///   - tint: Optional color tint applied over the glass
     ///   - cornerRadius: Corner radius for the glass surface
-    ///   - isInteractive: Reserved for future native glass support; currently has no effect
+    ///   - isInteractive: Enable native glass interaction when decorative motion is allowed.
     func lubaGlass(
         _ style: LubaGlassStyle = .regular,
         tint: Color? = nil,
@@ -221,14 +254,29 @@ public extension View {
 
 // MARK: - Glass Container
 
-/// Compatibility placeholder for future shared glass compositing.
-/// Currently returns its content unchanged on every OS version.
+/// Groups glass surfaces when the system supports native compositing.
 public struct LubaGlassContainerModifier: ViewModifier {
-    public func body(content: Content) -> some View { content }
+    @LubaEnvironment private var luba
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    public init() {}
+
+    public func body(content: Content) -> some View {
+        #if compiler(>=6.2) && !os(visionOS)
+        if #available(iOS 26, macOS 26, tvOS 26, watchOS 26, *),
+           !reduceTransparency, !luba.config.highContrastMode {
+            GlassEffectContainer { content }
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
+    }
 }
 
 public extension View {
-    /// Compatibility placeholder; currently a no-op on every OS version.
+    /// Group native glass surfaces. Older systems keep the original layout.
     func lubaGlassContainer() -> some View {
         modifier(LubaGlassContainerModifier())
     }
@@ -273,6 +321,7 @@ public extension View {
     }
 }
 
+@MainActor
 @ViewBuilder
 private func glassDemo(_ title: String, subtitle: String, style: LubaGlassStyle, tint: Color? = nil) -> some View {
     VStack(alignment: .leading, spacing: LubaSpacing.sm) {

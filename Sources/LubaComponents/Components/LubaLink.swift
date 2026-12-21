@@ -67,6 +67,8 @@ public struct LubaLink: View {
                         .foregroundStyle(labelColor)
                 }
             }
+            .lubaMinTouchTarget(luba)
+            .contentShape(Rectangle())
         }
         .buttonStyle(LinkButtonStyle(color: labelColor))
         .accessibilityLabel(label)
@@ -107,7 +109,6 @@ private struct LinkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .underline(configuration.isPressed, color: color)
-            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 

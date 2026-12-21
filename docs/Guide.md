@@ -120,7 +120,7 @@ LubaExpandable(isExpanded: $isOpen) {
 | `LubaLink` | Inline text link with default, subtle, and external styles |
 | `LubaMenu` | Context menu with icons and destructive item support |
 
-Charts were removed in the 0.3.0. Use native Swift Charts; see the
+Chart wrappers were removed in 0.3.0. For native Swift Charts, see the
 [migration guide](MigratingTo0.3.md). The theme's chart color helpers remain for
 existing custom themes and do not depend on the Charts framework.
 
@@ -232,6 +232,23 @@ Text("Hello")
 
 ### Applying a theme
 
+In the 0.4 source preview, start with a color and choose how the interface feels.
+
+```swift
+ContentView()
+    .lubaTheme(.brand(accent: Color(hex: 0x6750A4),
+                      personality: .rounded, density: .comfortable))
+```
+
+Use `.brand(hex: 0x6750A4)` for the same sRGB seed in Swift, the playground
+and MCP. Choose `.rounded`, `.minimal` or `.editorial` for typography and
+corners. Choose `.compact`, `.comfortable` or `.spacious` for spacing.
+Density preserves minimum touch targets. Generated colors adapt to light,
+dark and Increase Contrast. The accent may shift to keep text readable.
+See the [migration guide](MigratingTo0.4.md) for contrast targets and limits.
+
+For an accent-only change, including in 0.3.0, use the existing color API.
+
 ```swift
 ContentView()
     .lubaTheme(LubaThemeConfiguration(colors: .accented(Color(hex: 0x2F5FD0))))
@@ -300,6 +317,7 @@ PromoBanner()
 | Text | `textPrimary`, `textSecondary`, `textTertiary`, `textDisabled` |
 | Lines | `border`, `borderStrong`, `borderFocused`, `divider`, `fill` |
 | Status | `success`, `warning`, `error`, `info` (+ each `…Subtle`) |
+| Text on filled statuses (0.4 preview) | `textOnSuccess`, `textOnWarning`, `textOnError` |
 | Custom chart colors (compatibility) | `chartPalette`, `chartGrid`, `chartAxisLabel` |
 | Glass | `glassBorder`, `glassShadow` |
 
@@ -433,9 +451,9 @@ role for anything that is running text.
 
 Controls that contain text (`LubaChip`, `LubaSearchBar`, `LubaTabs`, buttons)
 use `minHeight` rather than a fixed height, so they grow with the type scale.
-Multi-word labels wrap; compact tokens (chips, segmented tab labels) stay on one
-line and truncate rather than outgrow their own shape, with the full text still
-exposed to VoiceOver. Use at least 44pt targets for touch interfaces and verify the composed screen
+In the preview, chips and segmented tab labels wrap at accessibility text
+sizes. At smaller sizes they keep one line and expose the full text to
+VoiceOver. Use at least 44pt targets for touch interfaces and verify the composed screen
 with VoiceOver and large text. Version 0.3.0 makes chip selection, chip
 dismissal, and text-field clearing honor the configured minimum; 0.2.0 has
 smaller targets for those affordances.
@@ -484,6 +502,10 @@ LubaCard(style: .glass) { content }
 LubaToast("Saved", style: .success, useGlass: true)
 ```
 
-Uses SwiftUI materials on every supported OS version. Native Liquid Glass is not implemented; `isInteractive` and `.lubaGlassContainer()` currently have no effect. Automatically falls back to a solid surface when Reduce Transparency or High Contrast Mode is active.
+The 0.4 preview uses native Liquid Glass on iOS, macOS, tvOS and watchOS 26+
+with Swift 6.2 and a matching SDK. Group adjacent effects with
+`.lubaGlassContainer()`. Earlier systems and visionOS use materials where
+available. watchOS 9, Reduce Transparency and increased contrast use solid
+surfaces. See [Glass Effects](../Sources/LubaUI/LubaUI.docc/GlassEffects.md).
 
 ---

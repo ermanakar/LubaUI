@@ -40,6 +40,15 @@ jobs:
       - name: Typecheck documented example
         run: bash Scripts/check-examples.sh
 
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Typecheck the MCP catalog against this Swift package
+        run: |
+          npm ci --prefix mcp-server
+          npm run build --prefix mcp-server
+          node mcp-server/tests/check-examples.mjs
+
       - name: Verify independent products and legacy imports
         run: bash Scripts/check-consumers.sh
 
@@ -99,3 +108,34 @@ jobs:
           cache-dependency-path: mcp-server/package-lock.json
       - run: npm ci
       - run: npm test
+      - run: npm audit --audit-level=high
+
+  compatibility:
+    name: Swift 6 and public API
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: swift build -Xswiftc -swift-version -Xswiftc 6
+      - run: swift package diagnose-api-breaking-changes 0.3.0
+      - name: Compile other installed simulator SDKs
+        run: bash Scripts/check-platforms.sh
+      - name: Check iPhone rendering and interactions
+        run: |
+          selection=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          phones = [(tuple(map(int, key.split("iOS-")[1].split("-"))), d["name"], d["udid"])
+                    for key, group in devices.items() if "iOS-" in key
+                    for d in group if d["name"].startswith("iPhone")]
+          pinned = [d for version, name, d in phones if version == (26, 5) and name == "iPhone 17 Pro"]
+          if not phones:
+              sys.exit("No iPhone simulator installed")
+          print("--check", pinned[0]) if pinned else print("--capture", max(phones)[2])')
+          read -r mode udid <<< "$selection"
+          if [[ "$mode" == "--capture" ]]; then
+            echo "::warning::Reference simulator unavailable. Checking rendered structure only."
+          fi
+          bash Scripts/check-visuals.sh "$mode" "$udid"

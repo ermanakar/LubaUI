@@ -43,7 +43,10 @@ public struct LubaContext {
     }
 
     /// Semantic colors for this subtree.
-    public var colors: LubaThemeColors { theme.colors }
+    public var colors: LubaThemeColors {
+        if config.highContrastMode, let alternate = theme.highContrastColors { return alternate }
+        return theme.colors
+    }
 
     /// Spacing scale for this subtree.
     public var spacing: LubaThemeSpacing { theme.spacing }
@@ -99,10 +102,14 @@ public struct LubaEnvironment: DynamicProperty {
     @SwiftUI.Environment(\.lubaConfig) private var config
     @SwiftUI.Environment(\.accessibilityReduceMotion) private var systemReduceMotion
 
+    @SwiftUI.Environment(\.colorSchemeContrast) private var contrast
+
     public init() {}
 
     public var wrappedValue: LubaContext {
-        LubaContext(theme: theme, config: config, systemReduceMotion: systemReduceMotion)
+        var effective = config
+        if contrast == .increased { effective.highContrastMode = true }
+        return LubaContext(theme: theme, config: effective, systemReduceMotion: systemReduceMotion)
     }
 }
 

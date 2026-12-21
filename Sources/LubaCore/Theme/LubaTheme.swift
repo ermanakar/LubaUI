@@ -30,11 +30,13 @@ import SwiftUI
 /// ```
 ///
 /// Properties not specified fall back to LubaUI defaults.
-public struct LubaThemeConfiguration {
+public struct LubaThemeConfiguration: Sendable {
     public let colors: LubaThemeColors
     public let typography: LubaThemeTypography
     public let spacing: LubaThemeSpacing
     public let radius: LubaThemeRadius
+    /// Optional alternative palette for Increase Contrast and `highContrastMode`.
+    public let highContrastColors: LubaThemeColors?
 
     public init(
         colors: LubaThemeColors = .default,
@@ -42,13 +44,26 @@ public struct LubaThemeConfiguration {
         spacing: LubaThemeSpacing = .default,
         radius: LubaThemeRadius = .default
     ) {
+        self.init(colors: colors, typography: typography, spacing: spacing, radius: radius, highContrastColors: nil)
+    }
+
+    public init(
+        colors: LubaThemeColors = .default,
+        typography: LubaThemeTypography = .default,
+        spacing: LubaThemeSpacing = .default,
+        radius: LubaThemeRadius = .default,
+        highContrastColors: LubaThemeColors?
+    ) {
         self.colors = colors
         self.typography = typography
         self.spacing = spacing
         self.radius = radius
+        self.highContrastColors = highContrastColors
     }
 
-    public static let `default` = LubaThemeConfiguration()
+    public static let `default` = LubaThemeConfiguration(
+        highContrastColors: .brand(light: 0x5F7360, dark: 0x9AB897, highContrast: true)
+    )
 }
 
 // MARK: - Theme Colors
@@ -71,7 +86,7 @@ public struct LubaThemeConfiguration {
 /// ```swift
 /// LubaThemeColors.accented(Color(hex: 0x2F5FD0))
 /// ```
-public struct LubaThemeColors {
+public struct LubaThemeColors: Sendable {
 
     // MARK: Brand
 
@@ -112,6 +127,12 @@ public struct LubaThemeColors {
     public let textDisabled: Color
     /// Text/icons drawn on top of `accent`.
     public let textOnAccent: Color
+    /// Label and icon colors on solid semantic fills.
+    public private(set) var textOnSuccess: Color
+    public private(set) var textOnWarning: Color
+    public private(set) var textOnError: Color
+    /// Pressed destructive fill. Computed once for the life of this palette.
+    private(set) var errorHover: Color
 
     // MARK: Lines
 
@@ -192,7 +213,8 @@ public struct LubaThemeColors {
         self.primary = primary
         self.secondary = secondary
         self.accent = accent
-        self.accentHover = accentHover ?? (accent == LubaColors.accent ? LubaColors.accentHover : accent.opacity(0.85))
+        self.accentHover = accentHover ?? (accent == LubaColors.accent
+            ? LubaColors.accentHover : LubaContrast.pressed(accent, foreground: textOnAccent, canvas: surface))
         self.accentSubtle = accentSubtle ?? (accent == LubaColors.accent ? LubaColors.accentSubtle : accent.opacity(0.12))
         self.background = background
         self.surface = surface
@@ -204,6 +226,13 @@ public struct LubaThemeColors {
         self.textTertiary = textTertiary
         self.textDisabled = textDisabled
         self.textOnAccent = textOnAccent
+        self.textOnSuccess = success == LubaColors.success
+            ? LubaColors.textOnSuccess : LubaContrast.foreground(on: success, canvas: surface)
+        self.textOnWarning = warning == LubaColors.warning
+            ? LubaColors.textOnWarning : LubaContrast.foreground(on: warning, canvas: surface)
+        self.textOnError = error == LubaColors.error
+            ? LubaColors.textOnError : LubaContrast.foreground(on: error, canvas: surface)
+        self.errorHover = LubaContrast.pressed(error, foreground: self.textOnError, canvas: surface)
         self.border = border
         self.borderStrong = borderStrong
         self.borderFocused = borderFocused ?? accent
@@ -231,6 +260,20 @@ public struct LubaThemeColors {
         self.glassShadow = glassShadow
     }
 
+    /// Override individual foregrounds for a hand-authored palette. Omitted
+    /// roles retain their current values. Solid status fills derive black or
+    /// white by default, independently for each appearance.
+    public func statusForegrounds(success: Color? = nil, warning: Color? = nil, error: Color? = nil) -> Self {
+        var result = self
+        if let success { result.textOnSuccess = success }
+        if let warning { result.textOnWarning = warning }
+        if let error {
+            result.textOnError = error
+            result.errorHover = LubaContrast.pressed(self.error, foreground: error, canvas: surface)
+        }
+        return result
+    }
+
     public static let `default` = LubaThemeColors()
 
     // MARK: - Derived Roles
@@ -244,6 +287,16 @@ public struct LubaThemeColors {
     /// ```swift
     /// let theme = LubaThemeConfiguration(colors: .accented(Color(hex: 0x2F5FD0)))
     /// ```
+    public static func accented(
+        _ accent: Color,
+        hover: Color? = nil,
+        subtle: Color? = nil
+    ) -> LubaThemeColors {
+        let foreground = accent == LubaColors.accent ? LubaColors.textOnAccent : LubaContrast.foreground(on: accent)
+        return accented(accent, hover: hover, subtle: subtle, onAccent: foreground)
+    }
+
+    /// Keep a specific on-accent color instead of choosing one automatically.
     public static func accented(
         _ accent: Color,
         hover: Color? = nil,
@@ -294,7 +347,7 @@ public struct LubaThemeColors {
 // MARK: - Status Role
 
 /// A semantic status level shared by alerts, toasts, and badges.
-public enum LubaStatusRole: CaseIterable, Hashable {
+public enum LubaStatusRole: CaseIterable, Hashable, Sendable {
     case info
     case success
     case warning
@@ -309,9 +362,15 @@ public enum LubaStatusRole: CaseIterable, Hashable {
 /// ``LubaTypography`` using the *effective* ``LubaConfig`` for the current
 /// view subtree, so `.lubaConfig { $0.useRoundedFont = false }` still takes
 /// effect under a default theme.
-public struct LubaThemeTypography {
+public struct LubaThemeTypography: Sendable {
 
     private let overrides: [LubaTextRole: Font]
+    private let personality: LubaPersonality?
+
+    init(personality: LubaPersonality) {
+        self.personality = personality
+        self.overrides = [:]
+    }
 
     public init(
         title: Font? = nil,
@@ -347,6 +406,7 @@ public struct LubaThemeTypography {
         map[.buttonSmall] = buttonSmall
         map[.buttonLarge] = buttonLarge
         self.overrides = map
+        self.personality = nil
     }
 
     public static let `default` = LubaThemeTypography()
@@ -362,7 +422,12 @@ public struct LubaThemeTypography {
     /// which honors `useRoundedFont`, `customFontFamily`, and `useBoldText`
     /// from `config` and scales with Dynamic Type.
     public func font(_ role: LubaTextRole, config: LubaConfig = .shared) -> Font {
-        overrides[role] ?? LubaTypography.font(role, config: config)
+        if let font = overrides[role] { return font }
+        if let personality, config.customFontFamily == nil {
+            return .system(role.textStyle, design: personality.design(for: role),
+                           weight: LubaTypography.accessibleWeight(role.weight, config: config))
+        }
+        return LubaTypography.font(role, config: config)
     }
 
     // MARK: Legacy non-optional accessors (source compatible)
@@ -389,7 +454,7 @@ public struct LubaThemeTypography {
 /// Spacing overrides for a ``LubaThemeConfiguration``.
 ///
 /// Each property defaults to the corresponding ``LubaSpacing`` token.
-public struct LubaThemeSpacing {
+public struct LubaThemeSpacing: Sendable {
     public let xxs: CGFloat
     public let xs: CGFloat
     public let sm: CGFloat
@@ -434,7 +499,7 @@ public struct LubaThemeSpacing {
 /// Corner radius overrides for a ``LubaThemeConfiguration``.
 ///
 /// Each property defaults to the corresponding ``LubaRadius`` token.
-public struct LubaThemeRadius {
+public struct LubaThemeRadius: Sendable {
     public let none: CGFloat
     public let xs: CGFloat
     public let sm: CGFloat

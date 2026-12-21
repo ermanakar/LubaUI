@@ -68,6 +68,7 @@ public enum LubaMenuItemRole {
 /// }
 /// ```
 public struct LubaMenu<Label: View>: View {
+    @State private var showingActions = false
     private let items: [LubaMenuItem]
     private let label: Label
 
@@ -85,25 +86,44 @@ public struct LubaMenu<Label: View>: View {
     }
 
     public var body: some View {
-        Menu {
-            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                Button(role: item.role == .destructive ? .destructive : nil) {
-                    item.action()
-                } label: {
-                    SwiftUI.Label {
-                        Text(item.label)
-                    } icon: {
-                        if let icon = item.icon {
-                            icon
-                        }
-                    }
-                }
+        Group {
+            #if os(watchOS)
+            actionSheet
+            #else
+            if #available(tvOS 17, *) {
+                Menu { actions } label: { label }
+            } else {
+                actionSheet
             }
-        } label: {
-            label
+            #endif
         }
         .accessibilityLabel(LubaStrings.menu)
         .accessibilityHint(LubaStrings.menuHint)
+    }
+
+    private var actionSheet: some View {
+        Button { showingActions = true } label: { label }
+            .sheet(isPresented: $showingActions) {
+                List {
+                    actions
+                    Button(LubaStrings.cancel, role: .cancel) { showingActions = false }
+                }
+            }
+    }
+
+    private var actions: some View {
+        ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+            Button(role: item.role == .destructive ? .destructive : nil) {
+                showingActions = false
+                item.action()
+            } label: {
+                SwiftUI.Label {
+                    Text(item.label)
+                } icon: {
+                    if let icon = item.icon { icon }
+                }
+            }
+        }
     }
 }
 

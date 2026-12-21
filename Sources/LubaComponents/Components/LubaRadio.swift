@@ -109,6 +109,7 @@ public struct LubaRadioButton: View {
                 Spacer(minLength: 0)
             }
             .frame(minHeight: LubaSelectionTokens.minTouchTarget)
+            .lubaMinTouchTarget(luba)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

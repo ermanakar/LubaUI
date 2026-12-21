@@ -20,7 +20,7 @@ import SwiftUI
 /// Roles — not point sizes — are what components and themes talk about.
 /// Each role maps to an Apple text style so it scales with Dynamic Type,
 /// plus a nominal point size used when a custom font family is configured.
-public enum LubaTextRole: CaseIterable, Hashable {
+public enum LubaTextRole: CaseIterable, Hashable, Sendable {
     case largeTitle
     case title
     case title2
@@ -176,7 +176,7 @@ public enum LubaTypography {
     }
 
     /// Bump weight one step when `useBoldText` is on, for readability.
-    private static func accessibleWeight(_ weight: Font.Weight, config: LubaConfig) -> Font.Weight {
+    static func accessibleWeight(_ weight: Font.Weight, config: LubaConfig) -> Font.Weight {
         guard config.useBoldText else { return weight }
         switch weight {
         case .regular: return .medium

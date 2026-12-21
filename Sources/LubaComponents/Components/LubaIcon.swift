@@ -76,7 +76,7 @@ public struct LubaIcon: View {
 
 // MARK: - Icon Button
 
-/// An icon wrapped in a tappable button with 44pt touch target.
+/// An icon wrapped in a tappable button with at least a 44pt touch target.
 public struct LubaIconButton: View {
     private let icon: String
     private let size: LubaIconSize
@@ -127,11 +127,12 @@ public struct LubaIconButton: View {
             action()
         } label: {
             LubaIcon(icon, size: size, color: color)
-                .frame(width: LubaIconTokens.touchTarget, height: LubaIconTokens.touchTarget)
+                .frame(minWidth: LubaIconTokens.touchTarget, minHeight: LubaIconTokens.touchTarget)
+                .lubaMinTouchTarget(luba)
                 .contentShape(Rectangle())
         }
         .buttonStyle(IconPressStyle(isPressed: $isPressed))
-        .scaleEffect(isPressed ? LubaIconTokens.pressScale : 1.0)
+        .scaleEffect(luba.motion.pressScale(isPressed ? LubaIconTokens.pressScale : 1.0))
         .opacity(isPressed ? LubaIconTokens.pressOpacity : 1.0)
         .animation(luba.motion.decorative(LubaMotion.micro), value: isPressed)
         .accessibilityLabel(icon.replacingOccurrences(of: ".", with: " "))
@@ -150,7 +151,7 @@ private struct IconPressStyle: ButtonStyle {
 }
 
 private struct IconPressKey: PreferenceKey {
-    static var defaultValue = false
+    static let defaultValue = false
     static func reduce(value: inout Bool, nextValue: () -> Bool) { value = nextValue() }
 }
 

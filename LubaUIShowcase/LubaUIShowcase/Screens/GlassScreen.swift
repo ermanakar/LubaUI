@@ -13,7 +13,7 @@ struct GlassScreen: View {
         ShowcaseScreen("Glass") {
             ShowcaseHeader(
                 title: "Glass",
-                description: "Apply frosted glass effects to any view. Uses SwiftUI materials on iOS 16-25 and will use native Liquid Glass on iOS 26+."
+                description: "Explore glass surfaces and buttons. On iOS 26 or newer, apps built with Xcode 26 or later can use native Liquid Glass."
             )
 
             // Glass Styles
@@ -86,6 +86,7 @@ struct GlassScreen: View {
                         LubaButton("Glass", style: .glass) { }
                         LubaButton("Glass + Icon", style: .glass, icon: Image(systemName: "star.fill")) { }
                     }
+                    .lubaGlassContainer()
                     .padding(LubaSpacing.lg)
                 }
             }
@@ -150,7 +151,7 @@ struct GlassScreen: View {
                                 .font(LubaTypography.headline)
                                 .foregroundStyle(LubaColors.textPrimary)
 
-                            Text("When compiled with Xcode 26 SDK, .lubaGlass() will automatically use Apple's native .glassEffect() API with lensing, highlights, and motion-responsive illumination.")
+                            Text("Use .lubaGlassContainer() to group nearby native glass effects. Older systems keep the same layout with SwiftUI materials.")
                                 .font(LubaTypography.caption)
                                 .foregroundStyle(LubaColors.textSecondary)
                         }

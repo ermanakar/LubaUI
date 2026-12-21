@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Button Style Enum (Backwards Compatible)
 
 /// Button visual style presets.
-public enum LubaButtonStyle {
+public enum LubaButtonStyle: Sendable {
     case primary    // Filled accent background
     case secondary  // Bordered, surface background
     case ghost      // Text only, no background

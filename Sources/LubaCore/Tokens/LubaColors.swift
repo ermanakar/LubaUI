@@ -166,16 +166,16 @@ public enum LubaColors {
     // MARK: - Semantic
     
     /// Success — muted green
-    /// Light: #4A7C59, Dark: #7CB88D (brighter for visibility)
+    /// Light: #467755, Dark: #7CB88D (brighter for visibility)
     public static let success = adaptive(
-        light: Color(hex: 0x4A7C59),
+        light: Color(hex: 0x467755),
         dark: Color(hex: 0x7CB88D)
     )
     
     /// Warning — warm amber
-    /// Light: #B8860B, Dark: #E0A832 (brighter for visibility)
+    /// Light: #8C6000, Dark: #E0A832 (brighter for visibility)
     public static let warning = adaptive(
-        light: Color(hex: 0xB8860B),
+        light: Color(hex: 0x8C6000),
         dark: Color(hex: 0xE0A832)
     )
     
@@ -186,6 +186,11 @@ public enum LubaColors {
         dark: Color(hex: 0xE07A7A)
     )
     
+    /// Labels on the stock solid status fills.
+    public static let textOnSuccess = adaptive(light: .white, dark: .black)
+    public static let textOnWarning = adaptive(light: .white, dark: .black)
+    public static let textOnError = adaptive(light: .white, dark: .black)
+
     // MARK: - Semantic Subtle Backgrounds
 
     /// Subtle success background
@@ -277,7 +282,10 @@ public enum LubaColors {
     
     /// Creates an adaptive color that switches between light and dark values
     public static func adaptive(light: Color, dark: Color) -> Color {
-        #if canImport(UIKit)
+        #if os(watchOS)
+        // The watch uses a dark canvas. UIKit dynamic providers are unavailable.
+        return dark
+        #elseif canImport(UIKit)
         return Color(UIColor { traitCollection in
             traitCollection.userInterfaceStyle == .dark
                 ? UIColor(dark)
@@ -285,7 +293,7 @@ public enum LubaColors {
         })
         #elseif canImport(AppKit)
         return Color(NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.darkAqua, .vibrantDark]) != nil
+            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
                 ? NSColor(dark)
                 : NSColor(light)
         })
@@ -324,6 +332,9 @@ public extension LubaColors {
         public static let textTertiary = LubaColors.textTertiary
         public static let textDisabled = LubaColors.textDisabled
         public static let textOnAccent = LubaColors.textOnAccent
+        public static let textOnSuccess = LubaColors.textOnSuccess
+        public static let textOnWarning = LubaColors.textOnWarning
+        public static let textOnError = LubaColors.textOnError
         public static let success = LubaColors.success
         public static let warning = LubaColors.warning
         public static let error = LubaColors.error

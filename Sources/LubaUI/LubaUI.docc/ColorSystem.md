@@ -4,7 +4,7 @@ Adaptive colors that work across light mode, dark mode, and accessibility settin
 
 ## Overview
 
-LubaUI's color system provides semantic color tokens that automatically adapt between light and dark appearances. Every color is defined once with both light and dark variants, and the system resolves the correct value at runtime.
+LubaUI resolves semantic roles for the current appearance. watchOS uses the dark palette. Custom colors can be adaptive or fixed.
 
 ### Adaptive Colors
 
@@ -34,16 +34,16 @@ A 10-step greyscale from `gray900` (near-black) to `gray50` (near-white), with `
 
 ```swift
 LubaColors.gray900  // 0x1A1A1A (light) / 0xF5F5F5 (dark)
-LubaColors.gray600  // 0x6B6B6B (light) / 0xA3A3A3 (dark)
-LubaColors.gray100  // 0xF0F0F0 (light) / 0x2A2A2A (dark)
+LubaColors.gray600  // 0x525252 (light) / 0xB3B3B3 (dark)
+LubaColors.gray100  // 0xF5F5F5 (light) / 0x1C1C1C (dark)
 ```
 
 ### Accent Color
 
-The accent color is sage green, chosen for WCAG AA compliance (4.5:1 contrast ratio):
+The default sage fill pairs with `textOnAccent` in light and dark mode.
 
 ```swift
-LubaColors.accent       // 0x6B8068 (light) / 0x9AB897 (dark)
+LubaColors.accent       // 0x5F7360 (light) / 0x9AB897 (dark)
 LubaColors.accentHover  // Slightly shifted for hover states
 LubaColors.accentSubtle // Low-opacity tint for backgrounds
 ```
@@ -65,8 +65,11 @@ A three-level text hierarchy:
 ```swift
 LubaColors.textPrimary    // Body text, headings
 LubaColors.textSecondary  // Supporting text, labels
-LubaColors.textTertiary   // Placeholder text, disabled state
+LubaColors.textTertiary   // Placeholder text and hints
 LubaColors.textOnAccent   // Text placed on accent backgrounds
+LubaColors.textOnSuccess  // Labels on the success fill
+LubaColors.textOnWarning  // Labels on the warning fill
+LubaColors.textOnError    // Labels on the error fill
 ```
 
 ### Custom Colors
