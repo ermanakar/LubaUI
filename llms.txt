@@ -1,10 +1,11 @@
 # LubaUI — AI Agent Reference
 
 > For human documentation, see README.md
-> MCP server: `claude mcp add lubaui -- npx lubaui-mcp` (npm: lubaui-mcp)
+> Swift Package Index: https://swiftpackageindex.com/ermanakar/LubaUI
+> MCP server: `claude mcp add lubaui -- npx -y lubaui-mcp@1.4.0` (https://www.npmjs.com/package/lubaui-mcp)
 > Website: https://shopofluba.de/lubaui
 > Repository: https://github.com/ermanakar/LubaUI
-> Last updated: 2026-10-15 (LubaUI 0.3.0; MCP 1.4.0)
+> Last updated: 2026-12-21 (LubaUI 0.3.0; MCP 1.4.0)
 
 ---
 
@@ -555,7 +556,7 @@ All OS versions: SwiftUI materials. Native Liquid Glass is not implemented; isIn
 LubaUI has an MCP server (`lubaui-mcp` on npm) that makes the design system queryable:
 
 ```bash
-claude mcp add lubaui -- npx lubaui-mcp
+claude mcp add lubaui -- npx -y lubaui-mcp@1.4.0
 ```
 
 **10 tools:** lookup_token, lookup_component, lookup_primitive, lookup_components, lookup_tokens, validate_spacing, validate_radius, get_color_palette, suggest_tokens, plan_migration

@@ -1,97 +1,44 @@
 # LubaUI
 
-**A composable SwiftUI design system, used in a shipping iOS app.**
+**A SwiftUI design system used in [Wirkraum](#in-a-complete-app).** Set a theme
+once and your buttons, fields, and cards pick up its colors, type, and spacing.
+Add press feedback or expandable details to a view you already have.
 
-Semantic themes, reusable controls, and interaction primitives for native Apple
-interfaces. Give an app its own visual identity while keeping its type, spacing,
-colors, and motion consistent.
+[Get started](#get-started) · [Swift Package Index](https://swiftpackageindex.com/ermanakar/LubaUI) · [MCP on npm](https://www.npmjs.com/package/lubaui-mcp) · [Interactive demo](https://shopofluba.de/lubaui) · [Guide](docs/Guide.md) · [API docs](Sources/LubaUI/LubaUI.docc/LubaUI.md)
 
-[Get started](#get-started) · [Guide](docs/Guide.md) · [API documentation](Sources/LubaUI/LubaUI.docc/LubaUI.md) · [Website](https://shopofluba.de/lubaui) · [Releases](https://github.com/ermanakar/LubaUI/releases)
+**LubaUI in 40 seconds** · Unmute for narration.
 
-## Explore the showcase
+https://github.com/user-attachments/assets/e22963ea-ef7f-4609-b3a5-6b4775638acf
 
-The native showcase runs against **LubaUI 0.3.0**. The same composition in sage,
-ocean, and dark mode shows how semantic tokens connect the pieces. Forms and
-interaction examples are working demos you can run and inspect.
-
-<table>
-  <tr>
-    <td width="33%"><a href="assets/showcase/theme-sage.png"><img src="assets/showcase/theme-sage.png" alt="Shared foundation: Cards, chips, progress, and a toggle in one composition." width="250" /></a></td>
-    <td width="33%"><a href="assets/showcase/theme-ocean.png"><img src="assets/showcase/theme-ocean.png" alt="Your own identity: The same view with an ocean palette and tighter spacing." width="250" /></a></td>
-    <td width="33%"><a href="assets/showcase/theme-dark.png"><img src="assets/showcase/theme-dark.png" alt="Light to dark: Semantic surfaces and text follow the color scheme." width="250" /></a></td>
-  </tr>
-  <tr>
-    <td><strong>Shared foundation</strong><br />Cards, chips, progress, and a toggle in one composition.</td>
-    <td><strong>Your own identity</strong><br />The same view with an ocean palette and tighter spacing.</td>
-    <td><strong>Light to dark</strong><br />Semantic surfaces and text follow the color scheme.</td>
-  </tr>
-  <tr>
-    <td width="33%"><a href="assets/showcase/forms.png"><img src="assets/showcase/forms.png" alt="Forms that guide: Persistent labels, validation, and grouped preferences." width="250" /></a></td>
-    <td width="33%"><a href="assets/showcase/buttons.png"><img src="assets/showcase/buttons.png" alt="Everyday controls: Semantic styles, configurable targets, and scalable type." width="250" /></a></td>
-    <td width="33%"><a href="assets/showcase/composition.png"><img src="assets/showcase/composition.png" alt="Behaviors that compose: Native activation, press feedback, and expandable detail." width="250" /></a></td>
-  </tr>
-  <tr>
-    <td><strong>Forms that guide</strong><br />Persistent labels, validation, and grouped preferences.</td>
-    <td><strong>Everyday controls</strong><br />Semantic styles, configurable targets, and scalable type.</td>
-    <td><strong>Behaviors that compose</strong><br />Native activation, press feedback, and expandable detail.</td>
-  </tr>
-</table>
-
-[Run the showcase](LubaUIShowcase/README.md) · [Capture notes and validation example](assets/showcase/README.md)
-
-## In a complete app
-
-These fresh Wirkraum captures show a custom LubaUI theme in an application with
-its own content and navigation. They use the app's existing **0.2.0** integration
-and bundled QA examples; the showcase above demonstrates **0.3.0**.
-
-<table>
-  <tr>
-    <td width="25%"><a href="assets/in-use/results.png"><img src="assets/in-use/results.png" alt="Repeated result cards and status badges" width="200" /></a></td>
-    <td width="25%"><a href="assets/in-use/dossier.png"><img src="assets/in-use/dossier.png" alt="Detail view with tabs, search, and summary cards" width="200" /></a></td>
-    <td width="25%"><a href="assets/in-use/projects.png"><img src="assets/in-use/projects.png" alt="Saved example project with provenance and a resume action" width="200" /></a></td>
-    <td width="25%"><a href="assets/in-use/sources.png"><img src="assets/in-use/sources.png" alt="Source-status warning, information cards, and links" width="200" /></a></td>
-  </tr>
-  <tr>
-    <td><strong>Results</strong><br />Repeated cards and badges.</td>
-    <td><strong>Detail</strong><br />Tabs, search, and type hierarchy.</td>
-    <td><strong>Saved work</strong><br />Supporting details and actions.</td>
-    <td><strong>Sources</strong><br />Alerts, information cards, and links.</td>
-  </tr>
-</table>
-
-[About these application screenshots](assets/in-use/README.md)
-
-## Choose what you need
-
-**0.3.0** separates the foundation from the component catalog.
-
-| Product / import | Includes |
-| --- | --- |
-| `LubaCore` | Theme, tokens, typography, motion, haptics, localization, and interaction primitives. No component catalog. |
-| `LubaComponents` | Ready-made controls and containers, plus Core. |
-| `LubaUI` | Convenience import re-exporting Core and Components. Existing non-chart imports keep working. |
-
-Charts are removed from 0.3.0, including their wrappers, styling modifier, and
-layout tokens. Use Apple's Swift Charts directly when an app needs visualization.
-Existing palette settings remain usable with custom views and keep existing
-app themes compiling. There is no `LubaCharts` product.
-
-See the [0.3.0 migration guide](docs/MigratingTo0.3.md) for installation,
-product selection, and the explicitly removed APIs.
+[Download MP4](assets/showcase/lubaui.mp4?raw=true) · [Transcript and credits](assets/showcase/video.md) · Video made with [Brag](https://github.com/latent-spaces/brag)
 
 ## Get started
 
-Add the package in Xcode using `https://github.com/ermanakar/LubaUI`, or add it to
-your package dependencies:
+In Xcode, choose **File → Add Package Dependencies** and paste
+`https://github.com/ermanakar/LubaUI.git`. Select **LubaUI** for the full library.
+
+Or add the dependency to `Package.swift` with Swift Package Manager.
 
 ```swift
-.package(url: "https://github.com/ermanakar/LubaUI", from: "0.3.0")
+.package(url: "https://github.com/ermanakar/LubaUI.git", from: "0.3.0")
 ```
 
-Read the [0.3.0 release notes](CHANGELOG.md#030--2026-10-15), especially if you used
-the removed chart APIs. Use a tagged version and keep your app’s resolved package
-versions under version control for reproducible builds.
+### Choose what you need
+
+Add one product to your target and import it in your Swift files.
+
+| Product | When to use it |
+| --- | --- |
+| `LubaCore` | Keep your own views and add themes, typography, motion, haptics, and interactions. |
+| `LubaComponents` | Use ready-made controls and containers together with Core. |
+| `LubaUI` | Import both modules through a single name. Existing non-chart imports keep working. |
+
+[Release notes](https://github.com/ermanakar/LubaUI/releases/tag/0.3.0) · [Migrating to 0.3.0](docs/MigratingTo0.3.md) · [All releases](https://github.com/ermanakar/LubaUI/releases)
+
+Version 0.3.0 removed the chart wrappers and styling modifier. Use Swift Charts
+directly. Existing theme palette settings still work with custom views.
+
+### Try a themed form
 
 ```swift
 import SwiftUI
@@ -120,6 +67,79 @@ struct SettingsExample: View {
 
 The [example source](Examples/SettingsExample.swift) is typechecked in CI.
 
+## For coding agents
+
+The optional [`lubaui-mcp` server on npm](https://www.npmjs.com/package/lubaui-mcp/v/1.4.0)
+lets an assistant check token values and look up component APIs. Pair server
+**1.4.0** with Swift package **0.3.0**. Only the Swift package goes in your app.
+
+With Node.js 18 or later, configure your MCP client to run this command over stdio.
+
+```sh
+npx -y lubaui-mcp@1.4.0
+```
+
+Try `lookup_token` with the query `card padding`. The first match is
+`LubaSpacing.lg`, which defaults to 16 pt. Use `luba.spacing.lg` in a view
+so a custom theme can change that value.
+
+[MCP setup and tools](mcp-server/README.md) · [Plain-text agent reference](llms.txt)
+
+## Explore the showcase
+
+In the **0.3.0** showcase, switch from Sage to Ocean and watch the button,
+progress bar, and toggle change together. Open the composition example to
+try press feedback and expansion on a native SwiftUI button.
+
+<table>
+  <tr>
+    <td width="33%"><a href="assets/showcase/theme-sage.png"><img src="assets/showcase/theme-sage.png" alt="Shared foundation: Cards, chips, progress, and a toggle in one composition." width="250" /></a></td>
+    <td width="33%"><a href="assets/showcase/theme-ocean.png"><img src="assets/showcase/theme-ocean.png" alt="Your own identity: The same view with an ocean palette and tighter spacing." width="250" /></a></td>
+    <td width="33%"><a href="assets/showcase/theme-dark.png"><img src="assets/showcase/theme-dark.png" alt="Light to dark: Semantic surfaces and text follow the color scheme." width="250" /></a></td>
+  </tr>
+  <tr>
+    <td><strong>Shared foundation</strong><br />Cards, chips, progress, and a toggle in one composition.</td>
+    <td><strong>Your own identity</strong><br />The same view with an ocean palette and tighter spacing.</td>
+    <td><strong>Light to dark</strong><br />Semantic surfaces and text follow the color scheme.</td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="assets/showcase/forms.png"><img src="assets/showcase/forms.png" alt="Forms that guide: Persistent labels, validation, and grouped preferences." width="250" /></a></td>
+    <td width="33%"><a href="assets/showcase/buttons.png"><img src="assets/showcase/buttons.png" alt="Everyday controls: Semantic styles, configurable targets, and scalable type." width="250" /></a></td>
+    <td width="33%"><a href="assets/showcase/composition.png"><img src="assets/showcase/composition.png" alt="Behaviors that compose: Native activation, press feedback, and expandable detail." width="250" /></a></td>
+  </tr>
+  <tr>
+    <td><strong>Forms that guide</strong><br />Persistent labels, validation, and grouped preferences.</td>
+    <td><strong>Everyday controls</strong><br />Semantic styles, configurable targets, and scalable type.</td>
+    <td><strong>Behaviors that compose</strong><br />Native activation, press feedback, and expandable detail.</td>
+  </tr>
+</table>
+
+[Run the showcase](LubaUIShowcase/README.md) · [Capture notes and validation example](assets/showcase/README.md)
+
+## In a complete app
+
+[Wirkraum](https://shopofluba.de/wirkraum-app) uses LubaUI cards, tabs, and
+badges to explore Natura 2000 sites offline. These screens use its own theme
+and sample data from the **0.2.0** integration.
+[View Wirkraum on the German App Store](https://apps.apple.com/de/app/wirkraum/id6800497200).
+
+<table>
+  <tr>
+    <td width="25%"><a href="assets/in-use/results.png"><img src="assets/in-use/results.png" alt="Repeated result cards and status badges" width="200" /></a></td>
+    <td width="25%"><a href="assets/in-use/dossier.png"><img src="assets/in-use/dossier.png" alt="Detail view with tabs, search, and summary cards" width="200" /></a></td>
+    <td width="25%"><a href="assets/in-use/projects.png"><img src="assets/in-use/projects.png" alt="Saved example project with provenance and a resume action" width="200" /></a></td>
+    <td width="25%"><a href="assets/in-use/sources.png"><img src="assets/in-use/sources.png" alt="Source-status warning, information cards, and links" width="200" /></a></td>
+  </tr>
+  <tr>
+    <td><strong>Results</strong><br />Repeated cards and badges.</td>
+    <td><strong>Detail</strong><br />Tabs, search, and type hierarchy.</td>
+    <td><strong>Saved work</strong><br />Supporting details and actions.</td>
+    <td><strong>Sources</strong><br />Alerts, information cards, and links.</td>
+  </tr>
+</table>
+
+[About these application screenshots](assets/in-use/README.md)
+
 ## What you can build with it
 
 | Layer | Use it for |
@@ -146,16 +166,6 @@ For an accessible tappable card, use a native `Button` with
 `LubaPressableButtonStyle`. The lower-level `.lubaPressable()` gesture modifier
 provides pointer/touch feedback, but does not add native button semantics.
 
-## For coding agents
-
-[llms.txt](llms.txt) documents the theme context, token scales, component APIs,
-and motion policy. The [MCP server](mcp-server/README.md) provides lookup,
-validation, and migration tools.
-
-Use MCP **1.4.0** with LubaUI **0.3.0**. Its catalog describes the module split,
-retired charts, and corrected token guidance. Library and MCP versions are separate;
-the MCP README covers both registry installation and running from source.
-
 ## Platforms and verification
 
 The package declares iOS 16+, macOS 13+, watchOS 9+, tvOS 16+, and visionOS 1+.
@@ -181,5 +191,5 @@ cd mcp-server && npm ci && npm test
 
 ## License
 
-The library is [MIT licensed](LICENSE). Screenshot reuse and embedded third-party
-content are described in the [asset notes](assets/in-use/README.md).
+The library is [MIT licensed](LICENSE). See the [video credits](assets/showcase/video.md#credits)
+and [Wirkraum asset notes](assets/in-use/README.md) for separate media licenses.

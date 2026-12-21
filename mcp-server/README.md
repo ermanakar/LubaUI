@@ -1,14 +1,30 @@
 # LubaUI MCP Server
 
-An MCP (Model Context Protocol) server that makes the LubaUI design system actively queryable by AI assistants. Rather than reading Swift source files, your AI gets structured answers about tokens, components, and patterns through dedicated tools.
+The [LubaUI](https://github.com/ermanakar/LubaUI) Model Context Protocol (MCP)
+server lets coding assistants look up SwiftUI controls, check spacing and corner
+radii, and plan migrations. It runs locally over stdio.
 
 ---
 
-## Version status
-
-MCP **1.4.0** targets LubaUI **0.3.0**: independently selectable modules, retired chart APIs, Dynamic Type and `@LubaEnvironment` guidance, and the valid 2pt spacing token. It includes catalog parity, packed-artifact, and adversarial stdio checks. MCP versions are independent of Swift library versions.
-
 ## Setup
+
+### Published package
+
+Use [`lubaui-mcp@1.4.0` on npm](https://www.npmjs.com/package/lubaui-mcp/v/1.4.0)
+with [LubaUI 0.3.0 on the Swift Package Index](https://swiftpackageindex.com/ermanakar/LubaUI).
+The Swift library and the optional MCP server have separate versions.
+
+With Node.js 18 or later and npm installed, register the server in Claude Code.
+
+```bash
+claude mcp add lubaui -- npx -y lubaui-mcp@1.4.0
+```
+
+In other stdio clients, use `npx` as the command and
+`["-y", "lubaui-mcp@1.4.0"]` as the arguments. Restart the client if needed.
+Try asking it to look up **card padding**. The first match is `LubaSpacing.lg`
+(16 pt by default). In a themed SwiftUI view, read `luba.spacing.lg` to respect
+the current theme.
 
 ### Current checkout
 
@@ -23,13 +39,9 @@ claude mcp add lubaui -- node /absolute/path/LubaUI/mcp-server/bin/lubaui-mcp.js
 
 Replace the example path with your checkout path. Other MCP clients can use the same `node` command and absolute script path in their server configuration. This repository does not supply a project-level `.mcp.json`.
 
-### Published package
-
-```bash
-claude mcp add lubaui -- npx -y lubaui-mcp@1.4.0
-```
-
-The explicit version selects the catalog for LubaUI 0.3.0. Restart the client after changing its configuration. The older MCP 1.3.1 catalog targets the single-module library.
+The older MCP 1.3.1 catalog targets the single-module library. Version 1.4.0
+covers the three Swift products, retired chart APIs, Dynamic Type, theme
+overrides and the 2 pt spacing token.
 
 ---
 
@@ -44,8 +56,8 @@ The server provides 10 tools organized by use case.
 Find a single design token by name or description.
 
 ```
-"What spacing should I use for card padding?"
-→ LubaSpacing.lg — 16pt — "Large — card padding, section spacing, standard gap"
+lookup_token({ query: "card padding" })
+→ First match: LubaSpacing.lg — 16 pt — "Large — card padding, section spacing, standard gap"
 ```
 
 **Parameters:**

@@ -80,6 +80,9 @@ LubaUIShowcase/SHOWCASE_REVIEW_GUIDELINES.md
 
 # Local review evidence and credentials
 .local/
+# Local Brag projects contain source footage, render caches and voice tooling.
+/brag-output/
+/brag-output-*/
 .env
 .env.*
 !.env.example
