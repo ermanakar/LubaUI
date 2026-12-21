@@ -13,15 +13,15 @@ and example screens as the app. It runs locally over stdio.
 
 ### Install MCP 1.5.0 for LubaUI 0.4.0
 
-Use Node.js 20 or later and npm. Register the [GitHub release archive](https://github.com/ermanakar/LubaUI/releases/download/0.4.0/lubaui-mcp-1.5.0.tgz)
+With Node.js 20 or later and npm, register [lubaui-mcp 1.5.0](https://www.npmjs.com/package/lubaui-mcp/v/1.5.0)
 in Claude Code with this command.
 
 ```bash
-claude mcp add lubaui -- npx -y --package=https://github.com/ermanakar/LubaUI/releases/download/0.4.0/lubaui-mcp-1.5.0.tgz lubaui-mcp
+claude mcp add lubaui -- npx -y lubaui-mcp@1.5.0
 ```
 
 In other stdio clients, use `npx` as the command and
-`["-y", "--package=https://github.com/ermanakar/LubaUI/releases/download/0.4.0/lubaui-mcp-1.5.0.tgz", "lubaui-mcp"]` as the arguments.
+`["-y", "lubaui-mcp@1.5.0"]` as the arguments.
 Restart the client if needed. If your app still uses LubaUI 0.3.0, run
 [`npx -y lubaui-mcp@1.4.0`](https://www.npmjs.com/package/lubaui-mcp/v/1.4.0) instead.
 
@@ -31,7 +31,7 @@ the current theme.
 
 ### Current checkout
 
-To use the five authoring tools, build this checkout with Node.js 20 or later. Give it a distinct name if you also have the published version registered.
+To test local changes, build this checkout with Node.js 20 or later. Give it a distinct name if you also have the published version registered.
 
 ```bash
 cd /absolute/path/LubaUI/mcp-server

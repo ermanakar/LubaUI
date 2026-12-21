@@ -91,15 +91,15 @@ The [example source](Examples/SettingsExample.swift) is typechecked in CI.
 
 ## For coding agents
 
-Use [lubaui-mcp 1.5.0](https://github.com/ermanakar/LubaUI/releases/download/0.4.0/lubaui-mcp-1.5.0.tgz) with LubaUI 0.4.0. Its 15 tools cover theme
+Use [lubaui-mcp 1.5.0 on npm](https://www.npmjs.com/package/lubaui-mcp/v/1.5.0)
+with LubaUI 0.4.0. Its 15 tools cover theme
 generation, screen patterns, code review and token lookup. Only the Swift
 package goes in your app.
 
-With Node.js 20 or later, configure your MCP client to run the GitHub release
-archive over stdio.
+With Node.js 20 or later, configure your MCP client to run this command over stdio.
 
 ```sh
-npx -y --package=https://github.com/ermanakar/LubaUI/releases/download/0.4.0/lubaui-mcp-1.5.0.tgz lubaui-mcp
+npx -y lubaui-mcp@1.5.0
 ```
 
 For LubaUI 0.3.0, use [MCP 1.4.0 on npm](https://www.npmjs.com/package/lubaui-mcp/v/1.4.0)
