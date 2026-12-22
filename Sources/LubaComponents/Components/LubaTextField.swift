@@ -195,6 +195,8 @@ public struct LubaTextField: View {
             .font(luba.fonts.footnote.weight(.medium))
             .foregroundStyle(currentState.labelColor(luba.colors))
             .animation(luba.motion.interaction(LubaMotion.colorAnimation), value: currentState)
+            // The input itself speaks this label, including while editing.
+            .accessibilityHidden(true)
     }
 
     private var fieldView: some View {

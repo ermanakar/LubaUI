@@ -33,7 +33,7 @@ final class ShowcaseAccessibilityTests: XCTestCase {
 
     #if compiler(>=6.4) && targetEnvironment(simulator)
     @available(iOS 27, *)
-    private func voiceOverFocus(through lastLabel: String) throws -> [String] {
+    private func voiceOverFocus(through lastLabel: String, role: String = "button") throws -> [String] {
         let service = XCUIDevice.shared.voiceOverService
         let wasEnabled = service.isEnabled
         if !wasEnabled { try service.enable() }
@@ -47,9 +47,21 @@ final class ShowcaseAccessibilityTests: XCTestCase {
             let item = try service.moveForward().utterance
             print("VoiceOver output: " + item)
             spoken.append(item.lowercased())
-            if item.lowercased().contains(lastLabel) && item.lowercased().contains("button") { break }
+            if item.lowercased().contains(lastLabel) && item.lowercased().contains(role) { break }
         }
         return spoken
+    }
+
+    func testVoiceOverSkipsDecorativeFieldElements() throws {
+        guard #available(iOS 27, *) else { throw XCTSkip("VoiceOver service requires iOS 27") }
+        let app = launch("Text Fields")
+        XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 10))
+        let spoken = try voiceOverFocus(through: "search", role: "field")
+        for label in ["email", "password", "search"] {
+            XCTAssertTrue(spoken.contains { $0.contains(label) && $0.contains("field") }, label)
+            XCTAssertFalse(spoken.contains(label), "Extra label stop for " + label)
+        }
+        XCTAssertFalse(spoken.contains { $0.contains("image") }, "Decorative icon received focus")
     }
 
     func testVoiceOverNavigation() throws {
