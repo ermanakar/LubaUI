@@ -109,7 +109,10 @@ public enum LubaFieldState: Equatable {
 
 // MARK: - LubaTextField
 
-/// A refined text field with minimalist styling.
+/// A text field with a visible label and optional validation feedback.
+///
+/// Leading and trailing icons are decorative. Include any meaning they convey
+/// in the field label, helper text or error so assistive technologies can read it.
 ///
 /// Basic usage:
 /// ```swift
@@ -202,6 +205,7 @@ public struct LubaTextField: View {
                     .font(.system(size: LubaFieldTokens.iconSize, weight: .regular))
                     .foregroundStyle(currentState.iconColor(luba.colors))
                     .frame(width: LubaFieldTokens.iconFrameWidth)
+                    .accessibilityHidden(true)
             }
 
             // Text input
@@ -218,6 +222,7 @@ public struct LubaTextField: View {
                     .font(.system(size: LubaFieldTokens.iconSize, weight: .regular))
                     .foregroundStyle(currentState.iconColor(luba.colors))
                     .frame(width: LubaFieldTokens.iconFrameWidth)
+                    .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, LubaFieldTokens.horizontalPadding(luba.spacing))
@@ -265,6 +270,7 @@ public struct LubaTextField: View {
             HStack(spacing: 4) {
                 Image(systemName: "exclamationmark.circle.fill")
                     .font(luba.fonts.caption)
+                    .accessibilityHidden(true)
                 Text(error)
                     .font(luba.fonts.caption)
             }

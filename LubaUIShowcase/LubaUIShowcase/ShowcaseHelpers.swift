@@ -26,7 +26,7 @@ struct ShowcaseHeader: View {
 
 // MARK: - Demo Section
 
-/// Section wrapper with uppercase label — used in every showcase screen.
+/// Each showcase section exposes a scalable heading for the VoiceOver rotor.
 struct DemoSection<Content: View>: View {
     @LubaEnvironment private var luba
     let title: String
@@ -40,10 +40,11 @@ struct DemoSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: luba.spacing.md) {
             Text(title)
-                .font(luba.fonts.caption)
-                .foregroundStyle(luba.colors.textTertiary)
-                .textCase(.uppercase)
-                .tracking(0.5)
+                .font(luba.fonts.headline)
+                .foregroundStyle(luba.colors.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
 
             content
         }

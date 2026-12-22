@@ -9,14 +9,14 @@ import SwiftUI
 import LubaUI
 
 struct ConfigScreen: View {
-    @State private var selectedPreset = "default"
+    @LubaEnvironment private var luba
     @State private var config = LubaConfig()
 
-    private let presets: [(id: String, name: String, description: String, icon: String)] = [
-        ("default", "Default", "All features enabled", "slider.horizontal.3"),
-        ("minimal", "Minimal", "No animations or haptics", "minus.circle"),
-        ("accessible", "Accessible", "High contrast, bold, 48pt targets", "accessibility"),
-        ("debug", "Debug", "Outlines and a11y warnings", "ladybug")
+    private let presets: [(id: String, name: String, description: String, icon: String, value: LubaConfig)] = [
+        ("default", "Default", "Standard settings", "slider.horizontal.3", LubaConfig()),
+        ("minimal", "Minimal", "No animations or haptics", "minus.circle", .minimal),
+        ("accessible", "Accessible", "High contrast, bold, 48pt targets", "accessibility", .accessible),
+        ("debug", "Debug", "Outlines and accessibility warnings", "ladybug", .debug)
     ]
 
     var body: some View {
@@ -34,7 +34,8 @@ struct ConfigScreen: View {
                             id: preset.id,
                             name: preset.name,
                             description: preset.description,
-                            icon: preset.icon
+                            icon: preset.icon,
+                            value: preset.value
                         )
                     }
                 }
@@ -50,7 +51,6 @@ struct ConfigScreen: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
 
                         previewArea
-                            .lubaConfig(config)
 
                         currentSettingsSummary
                     }
@@ -183,54 +183,49 @@ struct ConfigScreen: View {
                 description: "LubaConfig flows through the environment — set it once at the root and every component inherits it. Override per-subtree for contextual behavior like disabling haptics in a quiet zone."
             )
         }
-        .onChange(of: config) { newValue in
-            LubaConfig.shared = newValue
-        }
-        .onDisappear {
-            LubaConfig.shared = LubaConfig()
-        }
+        .lubaConfig(config)
     }
 
     // MARK: - Components
 
-    private func presetCard(id: String, name: String, description: String, icon: String) -> some View {
-        let isSelected = selectedPreset == id
-
-        return HStack(spacing: LubaSpacing.md) {
-            LubaCircledIcon(icon, size: .sm, style: .subtle)
-
-            VStack(alignment: .leading, spacing: LubaSpacing.xxs) {
-                Text(name)
-                    .font(LubaTypography.headline)
-                    .foregroundStyle(LubaColors.textPrimary)
-                Text(description)
-                    .font(LubaTypography.caption)
-                    .foregroundStyle(LubaColors.textSecondary)
+    private func presetCard(id: String, name: String, description: String, icon: String, value: LubaConfig) -> some View {
+        let isSelected = config == value
+        let shape = RoundedRectangle.luba(luba.radius.md)
+        return Button {
+            guard !isSelected else { return }
+            config = value
+            LubaHapticPolicy(config: value).trigger(.selection)
+        } label: {
+            HStack(spacing: luba.spacing.md) {
+                LubaCircledIcon(icon, size: .sm, style: .subtle)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: luba.spacing.xxs) {
+                    Text(name)
+                        .font(luba.fonts.headline)
+                        .foregroundStyle(luba.colors.textPrimary)
+                    Text(description)
+                        .font(luba.fonts.caption)
+                        .foregroundStyle(luba.colors.textSecondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(luba.colors.accent)
+                        .accessibilityHidden(true)
+                }
             }
-
-            Spacer()
-
-            if isSelected {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(LubaColors.accent)
-            }
+            .padding(luba.spacing.md)
+            .frame(minHeight: config.minimumTouchTarget)
+            .background(isSelected ? luba.colors.accentSubtle : luba.colors.surface, in: shape)
+            .overlay(shape.strokeBorder(isSelected ? luba.colors.accent : luba.colors.border, lineWidth: isSelected ? 1.5 : 1))
+            .contentShape(Rectangle())
         }
-        .padding(LubaSpacing.md)
-        .background(isSelected ? LubaColors.accentSubtle : LubaColors.surface)
-        .clipShape(RoundedRectangle.luba(LubaRadius.md))
-        .overlay(
-            RoundedRectangle.luba(LubaRadius.md)
-                .strokeBorder(isSelected ? LubaColors.accent : LubaColors.border, lineWidth: isSelected ? 1.5 : 1)
-        )
-        .lubaPressable {
-            selectedPreset = id
-            switch id {
-            case "minimal": config = .minimal
-            case "accessible": config = .accessible
-            case "debug": config = .debug
-            default: config = LubaConfig()
-            }
-        }
+        .buttonStyle(LubaPressableButtonStyle())
+        .accessibilityLabel(name)
+        .accessibilityHint(description)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("configuration.preset.\(id)")
     }
 
     private var previewArea: some View {
@@ -284,29 +279,30 @@ struct ConfigScreen: View {
             .padding(.vertical, LubaSpacing.xs)
             .background(isOn ? LubaColors.accentSubtle : LubaColors.surfaceSecondary)
             .clipShape(Capsule())
+            .accessibilityValue(isOn ? "On" : "Off")
     }
 
     private func settingToggle(icon: String, title: String, subtitle: String, isOn: Binding<Bool>) -> some View {
-        HStack(spacing: LubaSpacing.md) {
-            LubaCircledIcon(icon, size: .sm, style: .subtle)
-
-            VStack(alignment: .leading, spacing: LubaSpacing.xxs) {
-                Text(title)
-                    .font(LubaTypography.body)
-                    .foregroundStyle(LubaColors.textPrimary)
-                Text(subtitle)
-                    .font(LubaTypography.caption)
-                    .foregroundStyle(LubaColors.textTertiary)
+        Toggle(isOn: isOn) {
+            HStack(spacing: luba.spacing.md) {
+                LubaCircledIcon(icon, size: .sm, style: .subtle)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: luba.spacing.xxs) {
+                    Text(title)
+                        .font(luba.fonts.body)
+                        .foregroundStyle(luba.colors.textPrimary)
+                    Text(subtitle)
+                        .font(luba.fonts.caption)
+                        .foregroundStyle(luba.colors.textSecondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
-
-            Spacer()
-
-            Toggle("", isOn: isOn)
-                .labelsHidden()
-                .tint(LubaColors.accent)
         }
-        .padding(.horizontal, LubaSpacing.lg)
-        .padding(.vertical, LubaSpacing.md)
+        .tint(luba.colors.accent)
+        .accessibilityLabel(title)
+        .accessibilityHint(subtitle)
+        .padding(.horizontal, luba.spacing.lg)
+        .padding(.vertical, luba.spacing.md)
     }
 }
 

@@ -1,6 +1,6 @@
 # Release procedure
 
-## Swift 0.4 and MCP 1.5
+## Next release after Swift 0.4 and MCP 1.5
 
 The Swift and MCP packages have independent versions. Review the
 [migration guide](MigratingTo0.4.md) and [changelog](../CHANGELOG.md).
@@ -15,7 +15,7 @@ From the package root with Xcode selected and Node.js 20+ installed, run
 ```bash
 swift test
 swift build -Xswiftc -swift-version -Xswiftc 6
-swift package diagnose-api-breaking-changes 0.3.0
+swift package diagnose-api-breaking-changes 0.4.0
 bash Scripts/check-examples.sh
 bash Scripts/check-consumers.sh
 bash Scripts/check-platforms.sh --require-all
@@ -25,10 +25,10 @@ npm audit --prefix mcp-server
 node mcp-server/tests/check-examples.mjs
 ```
 
-Compare all three macOS products to the 0.3.0 tag and review the iOS
-main-actor change separately. Build the showcase for iPhone, check all
-eight screens and repeat the keyboard and accessibility checks in an
-isolated app checkout. For a Wirkraum trial, run
+Compare all three macOS products to the 0.4.0 tag. Run the
+[showcase checks and physical review](AccessibilityQA.md) on the final Swift
+candidate. Check all eight patterns and repeat keyboard and accessibility
+checks in an isolated app checkout. For a Wirkraum trial, run
 `python3 Scripts/prepare-wirkraum-check.py /path/to/app --use-library-fields`.
 Open the printed folder's `ios/Wirkraum.xcodeproj`. Only the copied app
 sources and project should be edited. Data and tests link to the original.
@@ -49,15 +49,27 @@ reviewed PNG changes with the code that required them. On another runtime,
 `--capture` checks attachment count, text growth and distinct surfaces.
 It leaves the references intact. CI reports when it uses this fallback.
 
-Before tagging, confirm CI on the exact commit, test physical devices with
-VoiceOver, Reduce Motion, Increase Contrast and Reduce Transparency, and
-check TV remote focus, watch input and spatial presentation. Build DocC.
-Verify both published and local setup examples, audit the packed server and
-compare playground exports with the Swift and MCP fixtures. Record any
-remaining exceptions with the candidate. If the release owner chooses to ship
-before hardware testing is complete, list the outstanding checks in the public
-release notes. A simulator build alone provides no evidence of physical input
-behavior.
+### Swift tag and package publication
+
+Confirm [full CI](CI.md) on the exact commit. Use a manual run if a
+documentation-only commit skipped the Apple jobs. Build DocC. Check TV
+remote focus, watch input and spatial presentation for supported features.
+Verify published and local setup examples, audit the packed server and
+compare playground exports with the Swift and MCP fixtures.
+
+The Swift release procedure requires a completed [physical device review](AccessibilityQA.md).
+Keep the evidence private. A missing, incomplete, failed or stale review blocks
+the following local tag command. Run it from a clean checkout after the other
+checks pass. Set `SWIFT_VERSION` to the new version declared in LubaUI.swift.
+
+```bash
+python3 Scripts/check-release-accessibility.py --tag "$SWIFT_VERSION"
+```
+
+Verify the annotated tag points to the reviewed SHA before pushing it.
+The helper never pushes or publishes. For an independent MCP release, run
+`npm test` for the self-audit and separately run the Swift example checks above.
+Keep the released Swift, npm and website versions independently verifiable.
 
 ## Historical procedure for Swift 0.3.0 and MCP 1.4.0
 
