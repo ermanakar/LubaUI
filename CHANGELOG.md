@@ -5,6 +5,18 @@ All notable changes to LubaUI are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] — 2026-12-22
+
+### Fixed
+
+- VoiceOver reads the editable field without stopping separately on its visible label or decorative icons. The clear action and validation text remain accessible.
+- The showcase uses native buttons for card selection, expansion and configuration. Hold shortcuts have visible alternatives and both delete paths require confirmation.
+
+### Added
+
+- MCP 1.5.1 checks hold gestures for a matching button and ships revised Swift examples. The package tests run the same audit on the documentation, static showcase snippets and generated output.
+- The showcase suite verifies VoiceOver speech on OS 27 simulators. Documentation-only changes can skip Apple builds while the Linux checks continue to run.
+
 ## [0.4.0] — 2026-12-21
 
 ### Added

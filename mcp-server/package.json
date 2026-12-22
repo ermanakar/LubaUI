@@ -1,6 +1,6 @@
 {
   "name": "lubaui-mcp",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Local MCP tools for LubaUI SwiftUI themes, screen patterns, accessibility checks and design tokens",
   "type": "module",
   "bin": {

@@ -8,20 +8,21 @@ and example screens as the app. It runs locally over stdio.
 | --- | --- | --- |
 | 0.3.0 | 1.4.0 | Ten lookup, validation and migration tools. |
 | 0.4.0 | 1.5.0 | All fifteen tools, including generated themes and eight screen examples. |
+| 0.4.1 | 1.5.1 | Audited Swift examples and guidance for accessible hold alternatives. |
 
 ## Setup
 
-### Install MCP 1.5.0 for LubaUI 0.4.0
+### Install MCP 1.5.1 for LubaUI 0.4.1
 
-With Node.js 20 or later and npm, register [lubaui-mcp 1.5.0](https://www.npmjs.com/package/lubaui-mcp/v/1.5.0)
+With Node.js 20 or later and npm, register [lubaui-mcp 1.5.1](https://www.npmjs.com/package/lubaui-mcp/v/1.5.1)
 in Claude Code with this command.
 
 ```bash
-claude mcp add lubaui -- npx -y lubaui-mcp@1.5.0
+claude mcp add lubaui -- npx -y lubaui-mcp@1.5.1
 ```
 
 In other stdio clients, use `npx` as the command and
-`["-y", "lubaui-mcp@1.5.0"]` as the arguments.
+`["-y", "lubaui-mcp@1.5.1"]` as the arguments.
 Restart the client if needed. If your app still uses LubaUI 0.3.0, run
 [`npx -y lubaui-mcp@1.4.0`](https://www.npmjs.com/package/lubaui-mcp/v/1.4.0) instead.
 

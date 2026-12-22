@@ -2,11 +2,12 @@
 
 > For human documentation, see README.md
 > Swift Package Index: https://swiftpackageindex.com/ermanakar/LubaUI
-> Swift package 0.4.0: https://github.com/ermanakar/LubaUI.git
-> MCP server 1.5.0: `claude mcp add lubaui -- npx -y lubaui-mcp@1.5.0`
+> Swift package 0.4.1: https://github.com/ermanakar/LubaUI.git
+> MCP server 1.5.1: `claude mcp add lubaui -- npx -y lubaui-mcp@1.5.1`
 > Website: https://shopofluba.de/lubaui
 > Repository: https://github.com/ermanakar/LubaUI
-> Compatibility — LubaUI 0.4.0 with MCP 1.5.0, LubaUI 0.3.0 with MCP 1.4.0.
+> Compatibility — LubaUI 0.4.1 with MCP 1.5.1, LubaUI 0.3.0 with MCP 1.4.0.
+> In 0.4.1, field labels and decorative icons no longer add VoiceOver stops. Put essential information in the label or helper text.
 > Check the app's package pin before suggesting 0.4 APIs.
 
 ---
@@ -564,11 +565,11 @@ LubaTabs(selection: $tab, tabs: tabs, useGlass: true)
 
 ## MCP Server
 
-For LubaUI 0.4.0, use [lubaui-mcp 1.5.0 on npm](https://www.npmjs.com/package/lubaui-mcp/v/1.5.0)
-with Node.js 20 or later. Run `npx -y lubaui-mcp@1.5.0` over stdio or register it in Claude Code.
+For LubaUI 0.4.1, use [lubaui-mcp 1.5.1 on npm](https://www.npmjs.com/package/lubaui-mcp/v/1.5.1)
+with Node.js 20 or later. Run `npx -y lubaui-mcp@1.5.1` over stdio or register it in Claude Code.
 
 ```bash
-claude mcp add lubaui -- npx -y lubaui-mcp@1.5.0
+claude mcp add lubaui -- npx -y lubaui-mcp@1.5.1
 ```
 
 For LubaUI 0.3.0, run `npx -y lubaui-mcp@1.4.0` from npm.

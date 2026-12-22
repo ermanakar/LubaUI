@@ -1,6 +1,6 @@
 # LubaUI showcase
 
-An interactive catalog and set of compositions for LubaUI 0.4.0. The Xcode
+An interactive catalog and set of compositions for LubaUI 0.4.1. The Xcode
 project references the package in the repository root and deliberately keeps
 `import LubaUI`, exercising the convenience umbrella after the module split.
 
