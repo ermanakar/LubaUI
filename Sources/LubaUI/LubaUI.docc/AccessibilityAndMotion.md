@@ -82,7 +82,7 @@ style, so the scale participates in Dynamic Type rather than freezing at a point
 size:
 
 ```swift
-LubaTypography.font(.body)          // scales from .callout
+luba.fonts.body                     // scales from .callout
 luba.fonts.title                    // theme + config aware
 luba.fonts(.caption)                // any role, resolved for the subtree
 ```

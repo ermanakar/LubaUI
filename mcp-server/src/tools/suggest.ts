@@ -53,7 +53,7 @@ const patternSuggestions: Record<
     radius: ["LubaRadius.lg (16pt) card corners"],
     typography: ["LubaTypography.headline for title", "LubaTypography.body for content", "LubaTypography.caption for metadata"],
     components: ["LubaCard"],
-    primitives: ["lubaPressable for tappable cards", "lubaExpandable for expandable cards", "lubaGlass for glass cards"],
+    primitives: ["lubaPressable feedback via LubaPressableButtonStyle on a native Button containing the card", "lubaExpandable for expandable cards", "lubaGlass for glass cards"],
   },
   list: {
     spacing: ["LubaSpacing.sm (8pt) between items", "LubaSpacing.lg (16pt) row padding"],
@@ -61,7 +61,7 @@ const patternSuggestions: Record<
     radius: ["LubaRadius.lg (16pt) for row cards"],
     typography: ["LubaTypography.body for primary text", "LubaTypography.bodySmall for secondary"],
     components: ["LubaCard", "LubaDivider", "LubaAvatar"],
-    primitives: ["lubaSwipeable for swipe actions", "lubaPressable for tap actions"],
+    primitives: ["lubaSwipeable for swipe actions", "lubaPressable feedback via LubaPressableButtonStyle on a native Button"],
   },
   loading: {
     spacing: ["LubaSpacing.md (12pt) around loading indicators"],

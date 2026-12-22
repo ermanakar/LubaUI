@@ -118,6 +118,12 @@ animation and common API mistakes. They inspect individual lines and can miss
 multiline expressions or code inside string interpolation. A compiler and
 device testing are still needed.
 
+In this checkout, `hold-action` asks you to verify an equivalent visible button
+for `.lubaLongPressable` and `.onLongPressGesture`. The heuristic recognizes a
+single-line hold followed immediately by a labeled `Button` or `LubaButton`
+calling the same no-argument handler. More complex layouts may need manual
+review. Check focus, activation and the confirmation flow on the device.
+
 #### `check_accessibility`
 
 ```json
@@ -382,6 +388,9 @@ npx tsc --noEmit
 # Build, validate data, and exercise the packed MCP over stdio
 npm test
 
+# Run only the example audit in a Git checkout
+npm run audit:examples
+
 # Audit the lockfile
 npm audit
 
@@ -392,6 +401,19 @@ npm run test:swift
 # Inspect the release archive without publishing
 npm pack --dry-run
 ```
+
+`npm test` includes `npm run audit:examples`. This check calls the same
+`audit_view` implementation as the server. It fails on findings in Swift
+fences in Markdown, `llms.txt` and Swift source comments, all Swift files in
+`Examples/`, static `CodeBlock` and `CopyableCode` examples in showcase screens,
+catalog examples, screen patterns, composition recipes and every combination
+of theme personality and density. It reports source locations and rules.
+
+Run the audit in a full Git checkout. It includes new, unignored examples.
+The showcase theme picker constructs its copyable code at runtime. That
+specific call is reported separately. The intentionally flawed JSON request
+in the `audit_view` section has its own test for the expected three findings.
+These checks do not compile Swift snippets or exercise assistive technology.
 
 For a custom Swift build directory set `LUBA_SWIFT_MODULES` to the directory
 containing the three compiled `.swiftmodule` files. The check typechecks the

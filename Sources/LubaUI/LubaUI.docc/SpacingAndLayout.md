@@ -8,7 +8,7 @@ LubaUI's spacing and radius tokens replace hardcoded values with named constants
 
 ### The 4pt Grid
 
-The scale uses multiples of 4pt, with a deliberate 2pt exception: `LubaSpacing.xxs`. The scale starts with a 2x jump, then alternates between 1.5x and 1.33x multipliers — landing on clean grid values with perceptible gaps between each step.
+The default scale uses multiples of 4pt, with a deliberate 2pt exception: `LubaSpacing.xxs`. The scale starts with a 2x jump, then alternates between 1.5x and 1.33x multipliers — landing on clean grid values with perceptible gaps between each step.
 
 | Token | Value | Multiplier | Use Case |
 |-------|-------|------------|----------|
@@ -22,31 +22,28 @@ The scale uses multiples of 4pt, with a deliberate 2pt exception: `LubaSpacing.x
 | `LubaSpacing.huge` | 64pt | 1.33x | Hero spacing |
 
 ```swift
-VStack(spacing: LubaSpacing.lg) {
+VStack(spacing: luba.spacing.lg) {
     Text("Title")
     Text("Subtitle")
 }
-.padding(LubaSpacing.xl)
+.padding(luba.spacing.xl)
 ```
 
 ### Convenience Modifiers
 
-LubaUI provides padding modifiers that accept tokens directly:
+Use `@LubaEnvironment private var luba` to resolve spacing and radius values for the active theme. `LubaSpacing.insets(horizontal:vertical:)` also accepts resolved spacing values.
 
 ```swift
 // Uniform padding
-view.lubaPadding(.lg)
+view.lubaPadding(luba.spacing.lg)
 
 // Asymmetric padding
-view.lubaPadding(horizontal: .xl, vertical: .md)
-
-// EdgeInsets from tokens
-let insets = LubaSpacing.insets(horizontal: .lg, vertical: .sm)
+view.lubaPadding(horizontal: luba.spacing.xl, vertical: luba.spacing.md)
 ```
 
 ### Radius Scale
 
-Corner radii follow a fixed scale designed for consistent visual rhythm:
+These values describe the default radius scale.
 
 | Token | Value | Use Case |
 |-------|-------|----------|
@@ -59,9 +56,9 @@ Corner radii follow a fixed scale designed for consistent visual rhythm:
 | `LubaRadius.full` | 9999pt | Circles, pills |
 
 ```swift
-RoundedRectangle.luba(.md)  // 12pt radius
+RoundedRectangle.luba(luba.radius.md)
 
-view.lubaCornerRadius(.lg)  // 16pt clip
+view.lubaCornerRadius(luba.radius.lg)
 ```
 
 ## Topics

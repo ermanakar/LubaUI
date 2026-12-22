@@ -2,7 +2,7 @@
   {
     "name": "lubaPressable",
     "modifier": ".lubaPressable(scale:animation:haptic:action:)",
-    "description": "Makes any view tappable with scale animation, haptic feedback, and press state tracking. The foundational interaction primitive.",
+    "description": "Use LubaPressableButtonStyle on a native Button for primary actions. The lower-level gesture adds scale, haptics and press tracking.",
     "parameters": [
       { "name": "scale", "type": "CGFloat", "default": "LubaMotion.pressScale (0.97)", "description": "Scale factor when pressed" },
       { "name": "animation", "type": "Animation", "default": "LubaMotion.pressAnimation", "description": "Press/release animation" },
@@ -49,9 +49,9 @@
       { "name": ".flag(action:)", "description": "Warning flag icon, light haptic" },
       { "name": ".share(action:)", "description": "Accent share icon, light haptic" }
     ],
-    "example": "Text(\"Field notes\")\n    .lubaSwipeable(\n        trailing: [.archive { archive() }],\n        allowsFullSwipe: false\n    )\n    .accessibilityAction(named: Text(\"Archive\")) { archive() }",
+    "example": "VStack {\n    Text(\"Field notes\")\n        .lubaSwipeable(trailing: [.archive { archive() }], allowsFullSwipe: false)\n    Button(\"Archive\") { archive() }\n}",
     "tokens": ["LubaSwipeTokens"],
-    "composability": "Works on any view. Reveal threshold 60pt, full swipe at 60% width. Max 3 actions per side."
+    "composability": "Provide a visible Button alongside swipe actions. Keep full swipe off for irreversible operations and ask for confirmation."
   },
   {
     "name": "lubaShimmerable",
@@ -81,13 +81,13 @@
       { "name": "hapticOnComplete", "type": "LubaHapticStyle", "default": ".success", "description": "Haptic when action fires" },
       { "name": "action", "type": "() -> Void", "required": true, "description": "Completion action" }
     ],
-    "example": "Label(\"Hold to archive\", systemImage: \"archivebox\")\n    .lubaLongPressable(showProgress: true) { archive() }\n    .accessibilityAction(named: Text(\"Archive\")) { archive() }",
+    "example": "HStack {\n    Text(\"Hold to archive\")\n        .accessibilityHidden(true)\n        .lubaLongPressable(showProgress: true) { archive() }\n    Button(\"Archive\") { archive() }\n}",
     "variants": [
       { "name": ".lubaLongPressable()", "description": "Modifier for any view" },
-      { "name": "LubaLongPressButton", "description": "Standalone circular button with icon, label, and built-in progress" }
+      { "name": "LubaLongPressButton", "description": "Circular hold target with icon, label and progress. Pair with a visible Button that offers the same action." }
     ],
     "tokens": ["LubaLongPressTokens"],
-    "composability": "Progress uses the configured duration. Provide a keyboard and VoiceOver alternative to a hold gesture."
+    "composability": "Treat the hold as an optional shortcut. Offer a visible Button that follows the same confirmation flow for keyboard and VoiceOver users."
   },
   {
     "name": "lubaGlass",
@@ -119,7 +119,7 @@
       { "name": "defaultsToFullWidth", "type": "Bool", "default": "false", "description": "Whether button defaults to full width" },
       { "name": "haptic", "type": "LubaHapticStyle", "default": ".light", "description": "Haptic feedback style" }
     ],
-    "example": "struct BrandStyle: LubaButtonStyling {\n    func foregroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {\n        .white\n    }\n    func backgroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {\n        isPressed ? Color(hex: 0x1B3B85) : Color(hex: 0x2F5FD0)\n    }\n    func borderColor(isPressed: Bool, colorScheme: ColorScheme) -> Color? {\n        nil\n    }\n}\n\nLubaButton(\"Action\", styling: BrandStyle()) { }",
+    "example": "struct BrandStyle: LubaButtonStyling {\n    func foregroundColor(in context: LubaButtonStyleContext) -> Color {\n        context.colors.textOnAccent\n    }\n    func backgroundColor(in context: LubaButtonStyleContext) -> Color {\n        context.isPressed ? context.colors.accentHover : context.colors.accent\n    }\n    func foregroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {\n        foregroundColor(in: LubaButtonStyleContext(isPressed: isPressed, colorScheme: colorScheme))\n    }\n    func backgroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {\n        backgroundColor(in: LubaButtonStyleContext(isPressed: isPressed, colorScheme: colorScheme))\n    }\n    func borderColor(isPressed: Bool, colorScheme: ColorScheme) -> Color? { nil }\n    var borderWidth: CGFloat { 0 }\n    var defaultsToFullWidth: Bool { true }\n    var haptic: LubaHapticStyle { .medium }\n}\n\nLubaButton(\"Action\", styling: BrandStyle()) { }",
     "builtInStyles": [
       { "name": ".primary", "struct": "LubaPrimaryStyle", "description": "Filled accent background, full-width, medium haptic" },
       { "name": ".secondary", "struct": "LubaSecondaryStyle", "description": "Surface background with border, light haptic" },

@@ -15,7 +15,7 @@ struct Consumer {
         _ = view
         let theme = LubaThemeConfiguration.brand(hex: 0x6750A4, personality: .editorial, density: .compact)
         precondition(theme.spacing.lg == 12 && theme.radius.md == 10)
-        _ = view.lubaTheme(.brand(accent: Color(hex: 0x6750A4), personality: .rounded, density: .comfortable))
+        _ = view.lubaTheme(.brand(accent: .accentColor, personality: .rounded, density: .comfortable))
 
         print("CoreConsumer passed")
     }

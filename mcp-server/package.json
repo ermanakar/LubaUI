@@ -16,6 +16,7 @@
     "start": "tsx src/index.ts",
     "prepublishOnly": "npm test",
     "test": "npm run build && node --test tests/*.test.mjs",
+    "audit:examples": "npm run build && node --test tests/self-audit.test.mjs",
     "test:swift": "node tests/check-examples.mjs"
   },
   "keywords": [
