@@ -52,7 +52,7 @@ ContentView()
     .lubaTheme(.brand(hex: 0x6750A4, personality: .editorial, density: .compact))
 
 SettingsView()
-    .lubaTheme(.brand(accent: Color(hex: 0x2F5FD0), personality: .rounded, density: .comfortable))
+    .lubaTheme(.brand(accent: .accentColor, personality: .rounded, density: .comfortable))
 ```
 
 Choose `.rounded`, `.minimal` or `.editorial` for typography and corner
@@ -80,17 +80,18 @@ Derive a whole accent ramp from one brand color:
 
 ```swift
 ContentView()
-    .lubaTheme(LubaThemeConfiguration(colors: .accented(Color(hex: 0x2F5FD0))))
+    .lubaTheme(LubaThemeConfiguration(colors: .accented(.accentColor)))
 ```
 
-Or specify roles explicitly:
+To specify roles explicitly, define these named colors in your asset catalog with light, dark and high-contrast variants.
 
 ```swift
 let theme = LubaThemeConfiguration(
     colors: LubaThemeColors(
-        accent: LubaColors.adaptive(light: Color(hex: 0x2F5FD0), dark: Color(hex: 0x7FA8F5)),
-        surface: LubaColors.adaptive(light: .white, dark: Color(hex: 0x15171C)),
-        accentSubtle: LubaColors.adaptive(light: Color(hex: 0xEAF0FD), dark: Color(hex: 0x161C2B))
+        accent: Color("StudioAccent"),
+        surface: Color("StudioSurface"),
+        accentSubtle: Color("StudioTint"),
+        textOnAccent: Color("StudioOnAccent")
     ),
     radius: LubaThemeRadius(md: 14)
 )

@@ -11,10 +11,10 @@
 //  Text("Hello").padding().lubaGlass()
 //
 //  // Subtle glass with tint
-//  VStack { content }.lubaGlass(.subtle, tint: .blue)
+//  VStack { content }.lubaGlass(.subtle, tint: luba.colors.accent)
 //
 //  // Prominent glass with custom radius
-//  Panel().lubaGlass(.prominent, cornerRadius: 20)
+//  Panel().lubaGlass(.prominent, cornerRadius: luba.radius.lg)
 //  ```
 //
 

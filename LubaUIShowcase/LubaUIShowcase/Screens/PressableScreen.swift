@@ -2,130 +2,128 @@
 //  PressableScreen.swift
 //  LubaUIShowcase
 //
-//  Demonstrating Radical Composability — the .lubaPressable() primitive.
-//
 
 import SwiftUI
 import LubaUI
 
 struct PressableScreen: View {
+    @LubaEnvironment private var luba
     @State private var tapCount = 0
     @State private var heartFilled = false
-    @State private var selectedCard: Int? = nil
+    @State private var selectedCard: Int?
 
     var body: some View {
         ShowcaseScreen("Pressable") {
             ShowcaseHeader(
                 title: "Pressable",
-                description: "The .lubaPressable() modifier extracts press behavior into a reusable primitive. Any view can have that tactile feel."
+                description: "Use a native button for keyboard and VoiceOver activation. Add LubaPressableButtonStyle for press feedback."
             )
 
-            PhilosophyCard(
-                icon: "lightbulb.fill",
-                title: "Radical Composability",
-                description: "We don't build buttons; we build behaviors. The press interaction isn't locked in LubaButton — it's extracted so any view can use it."
-            )
-
-            DemoSection(title: "Any View Can Be Tappable") {
-                VStack(spacing: LubaSpacing.lg) {
-                    // Image
-                    Image(systemName: heartFilled ? "heart.fill" : "heart")
-                        .font(LubaTypography.custom(size: 48, weight: .regular))
-                        .foregroundStyle(heartFilled ? LubaColors.error : LubaColors.textSecondary)
-                        .frame(width: 80, height: 80)
-                        .lubaPressable {
-                            heartFilled.toggle()
-                        }
-
-                    Text("Tap the heart")
-                        .font(LubaTypography.caption)
-                        .foregroundStyle(LubaColors.textTertiary)
+            DemoSection(title: "Favorite") {
+                Button {
+                    heartFilled.toggle()
+                    luba.haptics.trigger(.light)
+                } label: {
+                    VStack(spacing: luba.spacing.sm) {
+                        Image(systemName: heartFilled ? "heart.fill" : "heart")
+                            .font(luba.fonts.largeTitle)
+                        Text(heartFilled ? "Added to favorites" : "Add to favorites")
+                            .font(luba.fonts.headline)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundStyle(luba.colors.textPrimary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, luba.spacing.lg)
+                    .lubaMinTouchTarget(luba)
+                    .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, LubaSpacing.lg)
+                .buttonStyle(LubaPressableButtonStyle())
+                .accessibilityLabel("Favorite")
+                .accessibilityAddTraits(heartFilled ? .isSelected : [])
+                .accessibilityHint(heartFilled ? "Removes from favorites" : "Adds to favorites")
+                .accessibilityIdentifier("pressable.favorite")
             }
 
-            DemoSection(title: "Pressable Cards") {
-                VStack(spacing: LubaSpacing.md) {
-                    ForEach(0..<3) { index in
-                        LubaCard(
-                            elevation: selectedCard == index ? .medium : .flat,
-                            style: selectedCard == index ? .filled : .outlined
-                        ) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: LubaSpacing.xs) {
-                                    Text("Option \(index + 1)")
-                                        .font(LubaTypography.headline)
-                                        .foregroundStyle(LubaColors.textPrimary)
-                                    Text("Tap to select")
-                                        .font(LubaTypography.caption)
-                                        .foregroundStyle(LubaColors.textSecondary)
-                                }
-                                Spacer()
-                                if selectedCard == index {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .foregroundStyle(LubaColors.accent)
-                                }
-                            }
-                        }
-                        .lubaPressable(scale: LubaMotion.pressScaleProminent) {
-                            selectedCard = index
-                        }
+            DemoSection(title: "Choose one card") {
+                VStack(spacing: luba.spacing.md) {
+                    ForEach(1...3, id: \.self) { option in
+                        optionButton(option)
                     }
                 }
             }
 
-            DemoSection(title: "Custom Scale & Haptics") {
-                VStack(spacing: LubaSpacing.lg) {
-                    Text("\(tapCount)")
-                        .font(LubaTypography.custom(size: 64, weight: .bold))
-                        .foregroundStyle(LubaColors.accent)
-                        .frame(width: 120, height: 120)
-                        .background(LubaColors.accentSubtle)
-                        .clipShape(Circle())
-                        .lubaPressable(scale: 0.9, haptic: .medium) {
-                            tapCount += 1
-                        }
-
-                    Text("Stronger scale (0.9) + medium haptic")
-                        .font(LubaTypography.caption)
-                        .foregroundStyle(LubaColors.textTertiary)
+            DemoSection(title: "Custom scale and haptics") {
+                Button {
+                    tapCount += 1
+                    luba.haptics.trigger(.medium)
+                } label: {
+                    VStack(spacing: luba.spacing.md) {
+                        Text(tapCount.formatted())
+                            .font(luba.fonts.largeTitle)
+                            .foregroundStyle(luba.colors.accent)
+                            .padding(luba.spacing.lg)
+                            .frame(minWidth: 100, minHeight: 100)
+                            .background(luba.colors.accentSubtle, in: Capsule())
+                        Text("Increase count")
+                            .font(luba.fonts.headline)
+                            .foregroundStyle(luba.colors.textPrimary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, LubaSpacing.lg)
+                .buttonStyle(LubaPressableButtonStyle(scale: 0.9))
+                .accessibilityLabel("Increase count")
+                .accessibilityValue(tapCount.formatted())
+                .accessibilityIdentifier("pressable.increment")
+
+                Text("This button scales to 90% and plays a medium haptic. Turn on Reduce Motion to try it without scaling.")
+                    .font(luba.fonts.caption)
+                    .foregroundStyle(luba.colors.textSecondary)
             }
 
-            // Code Example
-            codeExample
-        }
-    }
-
-    private var codeExample: some View {
-        DemoSection(title: "Usage") {
-            LubaCard(elevation: .flat, style: .outlined) {
-                VStack(alignment: .leading, spacing: LubaSpacing.sm) {
-                    Text("// Make any view tappable")
-                        .foregroundStyle(LubaColors.textTertiary)
-                    Text("Image(\"hero\")")
-                        .foregroundStyle(LubaColors.textPrimary)
-                    Text("    .lubaPressable { action() }")
-                        .foregroundStyle(LubaColors.accent)
-
-                    LubaDivider()
-                        .padding(.vertical, LubaSpacing.sm)
-
-                    Text("// Custom scale for larger elements")
-                        .foregroundStyle(LubaColors.textTertiary)
-                    Text("LubaCard { content }")
-                        .foregroundStyle(LubaColors.textPrimary)
-                    Text("    .lubaPressable(scale: 0.98) { }")
-                        .foregroundStyle(LubaColors.accent)
+            DemoSection(title: "Usage") {
+                CodeBlock {
+                    Text("""
+                    Button("Increase count") {
+                        count += 1
+                        luba.haptics.trigger(.medium)
+                    }
+                    .buttonStyle(LubaPressableButtonStyle())
+                    .accessibilityValue(count.formatted())
+                    """)
+                    .foregroundStyle(luba.colors.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-                .font(LubaTypography.code)
             }
         }
     }
 
+    private func optionButton(_ option: Int) -> some View {
+        let selected = selectedCard == option
+        return Button {
+            guard !selected else { return }
+            selectedCard = option
+            luba.haptics.trigger(.selection)
+        } label: {
+            LubaCard(elevation: selected ? .medium : .flat, style: selected ? .filled : .outlined) {
+                HStack(spacing: luba.spacing.md) {
+                    Text("Option \(option)")
+                        .font(luba.fonts.headline)
+                        .foregroundStyle(luba.colors.textPrimary)
+                    Spacer()
+                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(selected ? luba.colors.accent : luba.colors.textSecondary)
+                        .accessibilityHidden(true)
+                }
+            }
+            .lubaMinTouchTarget(luba)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(LubaPressableButtonStyle(scale: LubaMotion.pressScaleProminent))
+        .accessibilityLabel("Option \(option)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("pressable.option.\(option)")
+    }
 }
 
 #Preview {

@@ -2,11 +2,12 @@
 
 > For human documentation, see README.md
 > Swift Package Index: https://swiftpackageindex.com/ermanakar/LubaUI
-> Swift package 0.4.0: https://github.com/ermanakar/LubaUI.git
-> MCP server 1.5.0: `claude mcp add lubaui -- npx -y lubaui-mcp@1.5.0`
+> Swift package 0.4.1: https://github.com/ermanakar/LubaUI.git
+> MCP server 1.5.1: `claude mcp add lubaui -- npx -y lubaui-mcp@1.5.1`
 > Website: https://shopofluba.de/lubaui
 > Repository: https://github.com/ermanakar/LubaUI
-> Compatibility — LubaUI 0.4.0 with MCP 1.5.0, LubaUI 0.3.0 with MCP 1.4.0.
+> Compatibility — LubaUI 0.4.1 with MCP 1.5.1, LubaUI 0.3.0 with MCP 1.4.0.
+> In 0.4.1, field labels and decorative icons no longer add VoiceOver stops. Put essential information in the label or helper text.
 > Check the app's package pin before suggesting 0.4 APIs.
 
 ---
@@ -15,7 +16,7 @@
 
 LubaUI is built on three pillars:
 
-**1. Radical Composability** — Behaviors are extracted into primitives. The press interaction isn't locked in `LubaButton` — it's `.lubaPressable()` so any view can use it.
+**1. Radical Composability** — Combine native controls with reusable styles and modifiers. For instance, apply `LubaPressableButtonStyle` to a native `Button` with a card label.
 
 **2. AI-Native Architecture** — Semantic naming, strict tokenization, documented rationale. Every magic number has a name and reason.
 
@@ -25,11 +26,10 @@ LubaUI is built on three pillars:
 
 ## The Rules (Non-Negotiable)
 
-1. **Never hardcode values** — Use tokens (LubaColors, LubaSpacing, LubaMotion)
+1. **Use semantic tokens** — Read `luba.colors`, `luba.spacing` and `luba.radius` from the active theme.
 2. **Never hardcode animations** — Use LubaMotion for values, LubaAnimations for applied presets
-3. **Inside a component, read the environment, not the statics** — `@LubaEnvironment private var luba`,
-   then `luba.colors.*` and `luba.fonts.*`. Reading `LubaColors` / `LubaTypography` directly inside a
-   component body is what stops `.lubaTheme(…)` from reaching the pixels. App code may use the statics.
+3. **Read the environment in app views and components** — Declare `@LubaEnvironment private var luba`.
+   Use `luba.colors` and `luba.fonts` so `.lubaTheme(…)` overrides apply. Keep static tokens for authoring defaults.
 4. **Route every animation through `luba.motion`** — never `withAnimation` or a bare
    `.animation(_:value:)` in a component. The policy is what honors Reduce Motion.
 5. **Localize built-in strings** — put user-facing/accessibility text in `LubaStrings` plus both
@@ -124,7 +124,7 @@ Use `LubaMotion` for raw values/constants. Use `LubaAnimations` for applied `Ani
 .lubaFade      // Simple opacity
 
 // View modifier
-.lubaAnimation(.bouncy, value: isActive)
+.animation(luba.motion.decorative(LubaAnimations.bouncy), value: isActive)
 ```
 
 ### Component Tokens
@@ -157,7 +157,7 @@ Use `LubaMotion` for raw values/constants. Use `LubaAnimations` for applied `Ani
 ```swift
 LubaButton(
     _ title: String,
-    style: LubaButtonStyle = .primary,  // .primary | .secondary | .ghost | .destructive | .subtle
+    style: LubaButtonStyle? = nil,      // Inherits config.defaultButtonStyle
     size: LubaButtonSize = .medium,     // .small | .medium | .large
     isLoading: Bool = false,
     isDisabled: Bool = false,
@@ -177,10 +177,11 @@ LubaButton("Action", style: .glass) { }
 ### LubaCard
 ```swift
 LubaCard(
-    elevation: LubaCardElevation = .low,  // .flat | .low | .medium | .high
+    elevation: LubaCardElevation? = nil,  // Inherits config.defaultCardElevation
     style: LubaCardStyle = .filled,       // .filled | .outlined | .ghost | .glass
-    cornerRadius: CGFloat = LubaCardTokens.cornerRadius,
-    padding: CGFloat = LubaCardTokens.padding,
+    cornerRadius: CGFloat? = nil,
+    padding: CGFloat? = nil,
+    clipsContent: Bool = true,
     content: () -> Content
 )
 ```
@@ -337,8 +338,9 @@ LubaSpinner(style: .arc)  // .arc | .pulse | .dots | .breathe
 ```swift
 LubaAvatar(name: "John Doe", size: .large)
 LubaBadge("New", style: .accent)
-LubaIcon("heart.fill", size: .md, color: LubaColors.accent)
+LubaIcon("heart.fill", size: .md, color: luba.colors.accent)
 LubaIconButton("bell") { showNotifications() }
+    .accessibilityLabel("Show notifications")
 LubaSkeleton(height: 14)
 LubaSkeletonCard()
 ```
@@ -368,7 +370,7 @@ struct MyRow: View {
     }
 
     private func tap() {
-        if luba.hapticsEnabled { LubaHaptics.light() }   // haptics stay independent of motion
+        luba.haptics.trigger(.light)   // Uses subtree enablement and intensity
     }
 }
 ```
@@ -383,11 +385,6 @@ struct MyRow: View {
 .scaleEffect(luba.motion.pressScale(isPressed ? LubaMotion.pressScale : 1.0))
 .transition(luba.motion.transition(.move(edge: .top)))
 luba.motion.run(LubaMotion.micro) { isOpen.toggle() }
-
-// ❌ WRONG — blind to Reduce Motion
-.animation(LubaMotion.pressAnimation, value: isPressed)
-.animation(config.animationsEnabled ? LubaMotion.stateAnimation : nil, value: state)
-withAnimation(.spring(response: 0.25)) { isOpen.toggle() }
 ```
 
 Policy methods: `animation` (essential → cross-fade), `decorative` (→ nil),
@@ -395,35 +392,55 @@ Policy methods: `animation` (essential → cross-fade), `decorative` (→ nil),
 (survives — progress that carries information), `pressScale` / `motionAmount`
 (→ neutral), `stagger` (delay → 0), `transition` (→ `.opacity`).
 
-### Pattern 3: Composable Press Behavior
-```swift
-// Any view can be pressable
-LubaCard { content }
-    .lubaPressable(scale: LubaMotion.pressScaleProminent) { navigate() }
+### Pattern 3: Native activation and optional gestures
 
-Image(systemName: "heart")
-    .lubaPressable(haptic: .medium) { toggleFavorite() }
+Use a native `Button` for the primary action, including tappable cards. Keep
+secondary actions outside the label so they remain independently focusable.
+
+```swift
+Button(action: navigate) {
+    LubaCard { Text("Open notes") }
+}
+.buttonStyle(LubaPressableButtonStyle(scale: LubaMotion.pressScaleProminent))
+
+Button(action: toggleFavorite) {
+    Label(isFavorite ? "Remove from favorites" : "Add to favorites", systemImage: "heart")
+        .labelStyle(.iconOnly)
+        .lubaMinTouchTarget(luba)
+}
+.buttonStyle(LubaPressableButtonStyle())
+```
+
+A hold or swipe is a shortcut. Keep a visible button that follows the same
+confirmation flow. Hide only a redundant hint from VoiceOver.
+
+```swift
+HStack {
+    Text("Hold to archive")
+        .accessibilityHidden(true)
+        .lubaLongPressable(showProgress: true) { archive() }
+    Button("Archive") { archive() }
+}
 ```
 
 ### Pattern 4: Custom Button Styling
 ```swift
 struct BrandStyle: LubaButtonStyling {
-    // Legacy members stay required; forward them to the theme-aware ones.
+    func foregroundColor(in context: LubaButtonStyleContext) -> Color {
+        context.colors.textOnAccent
+    }
+    func backgroundColor(in context: LubaButtonStyleContext) -> Color {
+        context.isPressed ? context.colors.accentHover : context.colors.accent
+    }
+    func foregroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
+        foregroundColor(in: LubaButtonStyleContext(isPressed: isPressed, colorScheme: colorScheme))
+    }
     func backgroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
         backgroundColor(in: LubaButtonStyleContext(isPressed: isPressed, colorScheme: colorScheme))
     }
-    func foregroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color { .white }
     func borderColor(isPressed: Bool, colorScheme: ColorScheme) -> Color? { nil }
-
-    // Theme-aware members receive the active LubaThemeColors.
-    func backgroundColor(in c: LubaButtonStyleContext) -> Color {
-        c.isPressed ? c.colors.accentHover : c.colors.accent
-    }
-    func foregroundColor(in c: LubaButtonStyleContext) -> Color { c.colors.textOnAccent }
-    func borderColor(in c: LubaButtonStyleContext) -> Color? { nil }
-
     var borderWidth: CGFloat { 0 }
-    var defaultsToFullWidth: Bool { false }
+    var defaultsToFullWidth: Bool { true }
     var haptic: LubaHapticStyle { .medium }
 }
 
@@ -439,7 +456,7 @@ members default to forwarding to them.
 RootView().lubaTheme(.brand(hex: 0x6750A4, personality: .rounded, density: .comfortable))
 
 // 0.3 or later. One brand color derives the accent ramp, focus border, info color, chart lead.
-RootView().lubaTheme(LubaThemeConfiguration(colors: .accented(Color(hex: 0x2F5FD0))))
+RootView().lubaTheme(LubaThemeConfiguration(colors: .accented(.accentColor)))
 
 // Palette-only override for a subtree; typography/spacing/radius are inherited.
 PromoBanner().lubaTheme(colors: .accented(.orange))
@@ -455,33 +472,22 @@ Semantic roles: `accent`/`accentHover`/`accentSubtle`/`textOnAccent`,
 
 ### Pattern 5: Semantic Token Usage
 ```swift
-// ✅ CORRECT — app code
-Text("Hello").foregroundStyle(LubaColors.textPrimary)
-VStack(spacing: LubaSpacing.lg) { }
-
-// ✅ CORRECT — inside a LubaUI component (theme-aware)
-Text("Hello").foregroundStyle(luba.colors.textPrimary)
-VStack(spacing: luba.spacing.lg) { }
-
-// ❌ WRONG
-Text("Hello").foregroundStyle(Color(hex: 0x1A1A1A))
-VStack(spacing: 16) { }
+// Read the active theme in app views and components.
+VStack(spacing: luba.spacing.lg) {
+    Text("Hello").foregroundStyle(luba.colors.textPrimary)
+}
 ```
 
 ### Pattern 6: Using Animation Presets
 ```swift
-// Applied animations (LubaAnimations) for withAnimation and .animation
-withAnimation(LubaAnimations.quick) { toggle() }
-.animation(LubaAnimations.standard, value: isExpanded)
+luba.motion.run(LubaAnimations.quick) { toggle() }
+content.animation(luba.motion.animation(LubaAnimations.standard), value: isExpanded)
 
-// Staggered list animations
-ForEach(items.indices) { i in
-    row.animation(LubaAnimations.standard.delay(LubaAnimations.staggerDelay(for: i)), value: isVisible)
+ForEach(items.indices, id: \.self) { i in
+    row.animation(luba.motion.stagger(index: i, base: LubaAnimations.standard), value: isVisible)
 }
 
-// Transitions
-.transition(.lubaSlideUp)
-.transition(.lubaScale)
+content.transition(luba.motion.transition(.lubaSlideUp))
 ```
 
 ---
@@ -495,7 +501,7 @@ When creating a component:
 - [ ] Take colors from `luba.colors`, fonts from `luba.fonts`, spacing from `luba.spacing`
 - [ ] Route every animation through `luba.motion` — never bare `withAnimation`
 - [ ] Use `LubaMotion` / `LubaAnimations` for the animation *values* you hand the policy
-- [ ] Check `luba.hapticsEnabled` before haptics
+- [ ] Use `luba.haptics.trigger(…)` for configured haptics
 - [ ] Put user-facing and accessibility strings in `LubaStrings` + `en.lproj` + `de.lproj`
 - [ ] Use `minHeight`, not `height`, on anything containing text
 - [ ] Honor `luba.minimumTouchTarget` on interactive elements
@@ -523,15 +529,15 @@ When generating LubaUI code:
 1. Import LubaUI
 2. Use semantic tokens — never raw values
 3. Use LubaMotion for animation values — never hardcode springs/durations
-4. Use LubaAnimations for applied animation presets and transitions
-5. Use `.lubaPressable()` to make custom views tappable
-6. Use `.lubaSwipeable()` for swipe actions, `.lubaLongPressable()` for long press
+4. Route animation presets and transitions through `luba.motion` to respect Reduce Motion
+5. Use `Button` with `LubaPressableButtonStyle` for tappable views. Keep secondary controls outside the label.
+6. Pair `.lubaSwipeable()` and `.lubaLongPressable()` with a visible button for VoiceOver and keyboard users. Use the same confirmation flow.
 7. Use `.lubaShimmerable()` for loading shimmer on any view
 8. Wrap content in LubaCard for elevation
-9. Use LubaButton for buttons — never custom Button styling
+9. Use `LubaButton` for standard controls and `LubaButtonStyling` for custom appearances
 10. In custom components, use `@LubaEnvironment` for colors/fonts/motion/haptics
 11. Apply `.lubaTheme(…)` to rebrand — do not pass colors into every component
-12. Prefer composition (`.lubaPressable()`, `.lubaToast()`) over inheritance
+12. Compose native controls with styles and modifiers such as `.lubaToast()`
 
 ---
 
@@ -542,7 +548,7 @@ When generating LubaUI code:
 .lubaGlass(.subtle)              // Toolbars, FABs (ultraThinMaterial)
 .lubaGlass(.regular)             // Cards, tab bars (thinMaterial)
 .lubaGlass(.prominent)           // Panels, modals (regularMaterial)
-.lubaGlass(.regular, tint: LubaColors.accent)  // With color tint
+.lubaGlass(.regular, tint: luba.colors.accent)  // With color tint
 
 // Components with glass support
 LubaButton("Action", style: .glass) { }
@@ -559,11 +565,11 @@ LubaTabs(selection: $tab, tabs: tabs, useGlass: true)
 
 ## MCP Server
 
-For LubaUI 0.4.0, use [lubaui-mcp 1.5.0 on npm](https://www.npmjs.com/package/lubaui-mcp/v/1.5.0)
-with Node.js 20 or later. Run `npx -y lubaui-mcp@1.5.0` over stdio or register it in Claude Code.
+For LubaUI 0.4.1, use [lubaui-mcp 1.5.1 on npm](https://www.npmjs.com/package/lubaui-mcp/v/1.5.1)
+with Node.js 20 or later. Run `npx -y lubaui-mcp@1.5.1` over stdio or register it in Claude Code.
 
 ```bash
-claude mcp add lubaui -- npx -y lubaui-mcp@1.5.0
+claude mcp add lubaui -- npx -y lubaui-mcp@1.5.1
 ```
 
 For LubaUI 0.3.0, run `npx -y lubaui-mcp@1.4.0` from npm.
@@ -588,6 +594,6 @@ End of AI agent reference.
 - Interactive chips use sibling native buttons for selection and dismissal, with minimumTouchTarget sizing. Static chips keep their compact height.
 - LubaTextField adds vertical input padding and a localized, minimum-sized clear button.
 - Use luba.colors, luba.fonts, luba.spacing, and luba.radius in view bodies. Static token APIs are authoring defaults, not subtree overrides.
-- Native Button + LubaPressableButtonStyle provides keyboard and VoiceOver activation. lubaPressable alone is a gesture, not an accessible button replacement.
-- luba.haptics resolves enablement and impact intensity from the current subtree; static LubaHaptics retains its global fallback.
+- Use `Button` with `LubaPressableButtonStyle` for keyboard and VoiceOver activation. `.lubaPressable` alone supplies a gesture. `LubaLongPressButton` requires a visible native button that offers the same action.
+- `luba.haptics` resolves enablement and impact intensity from the current subtree. Static `LubaHaptics` retains its global fallback.
 - Use MCP 1.4.0 for the 0.3.0 catalog; 1.3.1 describes the older library. MCP and library versions are independent.

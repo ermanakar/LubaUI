@@ -180,6 +180,7 @@ test('documented authoring requests are valid tool inputs', () => {
   assert.equal(generateTheme(themeInput.parse(examples[0])).typography.titles, 'serif');
   assert.equal(getPattern(examples[1]).id, 'settings');
   assert.equal(suggestComposition(examples[2].description).suggestions[0].id, 'settings');
-  assert.equal(auditView(examples[3].source).findings.length, 3);
+  assert.deepEqual(auditView(examples[3].source).findings.map(f => f.rule),
+    ['literal-spacing', 'literal-color', 'gesture-action']);
   assert.equal(checkAccessibility(accessibilityInput.parse(examples[4])).issues, 1);
 });

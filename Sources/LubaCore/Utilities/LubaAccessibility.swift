@@ -128,7 +128,7 @@ public extension View {
 /// Usage:
 /// ```swift
 /// let ratio = LubaContrast.contrastRatio(foreground: .white, background: .black) // 21.0
-/// let passes = LubaContrast.meetsAA(foreground: LubaColors.textPrimary, background: LubaColors.background)
+/// let passes = LubaContrast.meetsAA(foreground: luba.colors.textPrimary, background: luba.colors.background)
 /// ```
 public enum LubaContrast {
     /// Calculate contrast in the current appearance. Translucent backgrounds

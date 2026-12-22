@@ -8,20 +8,21 @@ and example screens as the app. It runs locally over stdio.
 | --- | --- | --- |
 | 0.3.0 | 1.4.0 | Ten lookup, validation and migration tools. |
 | 0.4.0 | 1.5.0 | All fifteen tools, including generated themes and eight screen examples. |
+| 0.4.1 | 1.5.1 | Audited Swift examples and guidance for accessible hold alternatives. |
 
 ## Setup
 
-### Install MCP 1.5.0 for LubaUI 0.4.0
+### Install MCP 1.5.1 for LubaUI 0.4.1
 
-With Node.js 20 or later and npm, register [lubaui-mcp 1.5.0](https://www.npmjs.com/package/lubaui-mcp/v/1.5.0)
+With Node.js 20 or later and npm, register [lubaui-mcp 1.5.1](https://www.npmjs.com/package/lubaui-mcp/v/1.5.1)
 in Claude Code with this command.
 
 ```bash
-claude mcp add lubaui -- npx -y lubaui-mcp@1.5.0
+claude mcp add lubaui -- npx -y lubaui-mcp@1.5.1
 ```
 
 In other stdio clients, use `npx` as the command and
-`["-y", "lubaui-mcp@1.5.0"]` as the arguments.
+`["-y", "lubaui-mcp@1.5.1"]` as the arguments.
 Restart the client if needed. If your app still uses LubaUI 0.3.0, run
 [`npx -y lubaui-mcp@1.4.0`](https://www.npmjs.com/package/lubaui-mcp/v/1.4.0) instead.
 
@@ -117,6 +118,12 @@ Rules cover fixed spacing, corner radii, colors, typography, gestures, labels,
 animation and common API mistakes. They inspect individual lines and can miss
 multiline expressions or code inside string interpolation. A compiler and
 device testing are still needed.
+
+In this checkout, `hold-action` asks you to verify an equivalent visible button
+for `.lubaLongPressable` and `.onLongPressGesture`. The heuristic recognizes a
+single-line hold followed immediately by a labeled `Button` or `LubaButton`
+calling the same no-argument handler. More complex layouts may need manual
+review. Check focus, activation and the confirmation flow on the device.
 
 #### `check_accessibility`
 
@@ -382,6 +389,9 @@ npx tsc --noEmit
 # Build, validate data, and exercise the packed MCP over stdio
 npm test
 
+# Run only the example audit in a Git checkout
+npm run audit:examples
+
 # Audit the lockfile
 npm audit
 
@@ -392,6 +402,19 @@ npm run test:swift
 # Inspect the release archive without publishing
 npm pack --dry-run
 ```
+
+`npm test` includes `npm run audit:examples`. This check calls the same
+`audit_view` implementation as the server. It fails on findings in Swift
+fences in Markdown, `llms.txt` and Swift source comments, all Swift files in
+`Examples/`, static `CodeBlock` and `CopyableCode` examples in showcase screens,
+catalog examples, screen patterns, composition recipes and every combination
+of theme personality and density. It reports source locations and rules.
+
+Run the audit in a full Git checkout. It includes new, unignored examples.
+The showcase theme picker constructs its copyable code at runtime. That
+specific call is reported separately. The intentionally flawed JSON request
+in the `audit_view` section has its own test for the expected three findings.
+These checks do not compile Swift snippets or exercise assistive technology.
 
 For a custom Swift build directory set `LUBA_SWIFT_MODULES` to the directory
 containing the three compiled `.swiftmodule` files. The check typechecks the

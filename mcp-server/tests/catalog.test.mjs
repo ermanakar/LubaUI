@@ -58,8 +58,8 @@ test('the publishable archive works outside the source checkout', async (t) => {
     const reference = JSON.parse((await client.readResource({ uri: 'lubaui://reference/full' })).contents[0].text);
     assert.equal(reference.version, JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version);
     assert.equal(reference.components.length, componentsData.length);
-    assert.equal(reference.libraryVersion, "0.4.0");
-    assert.equal(reference.latestStable, "0.4.0");
+    assert.equal(reference.libraryVersion, "0.4.1");
+    assert.equal(reference.latestStable, "0.4.1");
     assert.equal(reference.libraryStatus, "released");
     assert.equal(reference.patterns.length, 8);
     assert.deepEqual(reference.products, ["LubaCore", "LubaComponents", "LubaUI"]);
@@ -79,12 +79,20 @@ test('the publishable archive works outside the source checkout', async (t) => {
       const theme = await call('generate_theme', { accent: '#6750A4', density: 'compact' });
       assert.match(theme.swift, /density: \.compact/);
       assert.equal(theme.spacing.lg, 12);
+      assert.deepEqual((await call('audit_view', { source: theme.swift })).findings, []);
       assert.equal((await call('get_pattern', {})).patterns.length, 8);
       for (const { id } of reference.patterns) {
         const screen = await call('get_pattern', { id });
         assert.match(screen.source, /import LubaUI/);
         assert.ok(screen.accessibility.length);
+        assert.deepEqual((await call('audit_view', { source: screen.source })).findings, [], id);
       }
+      const { interactions } = await call('suggest_composition', { description: 'Hold to archive' });
+      const hold = interactions.find(item => item.primitive === 'lubaLongPressable').example;
+      assert.deepEqual((await call('audit_view', { source: hold })).findings, []);
+      const missingAlternative = hold.replace(/^\s*Button\(.+$/m, '');
+      const warning = await call('audit_view', { source: missingAlternative });
+      assert.deepEqual(warning.findings.map(f => f.rule), ['hold-action']);
       const result = await call('suggest_composition', { description: 'Offline sync and retry' });
       assert.equal(result.suggestions[0].id, 'offline');
       const review = await call('audit_view', { source: 'Text("Notes").padding(14)' });

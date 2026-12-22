@@ -18,38 +18,47 @@ LubaUI's core design philosophy is **composability over inheritance**. Rather th
 | Glass | `.lubaGlass()` | Frosted glass/blur effect |
 | Button Styling | `LubaButtonStyling` | Protocol for custom button appearances |
 
-### Making Any View Pressable
+### Give a card one primary action
 
-The pressable primitive gives any view the same tap interaction as a button — scale feedback, haptics, and action handling:
+Wrap the card in a native `Button` to preserve keyboard and VoiceOver
+activation. `LubaPressableButtonStyle` adds scale feedback. Keep secondary
+actions outside the button label so they remain independently focusable.
+The gesture modifier `.lubaPressable()` alone supplies no native button semantics.
 
 ```swift
-Image(systemName: "heart.fill")
-    .font(.largeTitle)
-    .foregroundStyle(LubaColors.accent)
-    .lubaPressable { print("Liked!") }
+Button(action: navigate) {
+    LubaCard { Text("Open notes") }
+}
+.buttonStyle(LubaPressableButtonStyle(scale: LubaMotion.pressScaleProminent))
 ```
 
-Customize the feel per context:
+### Offer a hold as a shortcut
+
+Keep a visible button for anyone who cannot hold. Route both actions through
+the same handler, including any confirmation dialog. Only the redundant
+hint is hidden from VoiceOver. Pair `LubaLongPressButton` with the same
+visible alternative.
 
 ```swift
-LubaCard {
-    Text("Tap to open")
-}
-.lubaPressable(scale: 0.98, haptic: .medium) {
-    navigate()
+HStack {
+    Text("Hold to archive")
+        .accessibilityHidden(true)
+        .lubaLongPressable(showProgress: true) { archive() }
+    Button("Archive") { archive() }
 }
 ```
 
-### Adding Swipe Actions
+### Add swipe actions
 
-Apply swipe actions to any view using built-in presets or custom actions:
+Pair swipe actions with visible controls. Disable full swipe for destructive
+operations and require confirmation.
 
 ```swift
-MessageRow(message: message)
-    .lubaSwipeable(
-        leading: [.pin { togglePin() }],
-        trailing: [.delete { remove() }, .archive { archive() }]
-    )
+VStack {
+    Text("Field notes")
+        .lubaSwipeable(trailing: [.archive { archive() }], allowsFullSwipe: false)
+    Button("Archive") { archive() }
+}
 ```
 
 ### Shimmer Loading
@@ -68,17 +77,17 @@ ProfileCard(user: user)
 
 ### Composing Primitives
 
-Primitives compose naturally because they're just modifiers:
+Use a button to reveal more information. Keep its label in sync with the
+expansion state.
 
 ```swift
-LubaCard {
-    ItemContent(item: item)
+Button(showDetails ? "Hide details" : "Show details") {
+    showDetails.toggle()
 }
+.buttonStyle(LubaPressableButtonStyle())
 .lubaExpandable(isExpanded: $showDetails) {
     DetailContent(item: item)
 }
-.lubaSwipeable(trailing: [.delete { remove(item) }])
-.lubaPressable { select(item) }
 ```
 
 ## Topics

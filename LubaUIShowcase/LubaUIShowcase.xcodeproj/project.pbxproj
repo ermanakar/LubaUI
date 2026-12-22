@@ -59,6 +59,7 @@
 		8A3C2B872B0F5B4700E1F2D3 /* RadioScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A3C2B882B0F5B4700E1F2D3 /* RadioScreen.swift */; };
 		8A3C2B892B0F5B4700E1F2D3 /* SliderScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A3C2B8A2B0F5B4700E1F2D3 /* SliderScreen.swift */; };
 		8A3C2B8B2B0F5B4700E1F2D3 /* ComposabilityScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A3C2B8C2B0F5B4700E1F2D3 /* ComposabilityScreen.swift */; };
+		DFEB7A481CD62F427F31E628 /* ShowcaseAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19E46A82B92C3F7E42CD8D75 /* ShowcaseAccessibilityTests.swift */; };
 		FAE0E7A1248ED3520000000B /* Authentication.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE0E7A1248ED3520000000F /* Authentication.swift */; };
 		FAE0E7A1248ED3520000001B /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE0E7A1248ED3520000001F /* Settings.swift */; };
 		FAE0E7A1248ED3520000002B /* Onboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE0E7A1248ED3520000002F /* Onboarding.swift */; };
@@ -69,7 +70,19 @@
 		FAE0E7A1248ED3520000007B /* Offline.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE0E7A1248ED3520000007F /* Offline.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		5C7A145E5B658CE2A81C7C09 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8A3C2B112B0F5A8C00E1F2D3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8A3C2B182B0F5A8C00E1F2D3;
+			remoteInfo = LubaUIShowcase;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		19E46A82B92C3F7E42CD8D75 /* ShowcaseAccessibilityTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShowcaseAccessibilityTests.swift; sourceTree = "<group>"; };
+		76806012782982B6C2A1C70B /* LubaUIShowcaseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LubaUIShowcaseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8A3C2B192B0F5A8C00E1F2D3 /* LubaUIShowcase.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LubaUIShowcase.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8A3C2B1C2B0F5A8C00E1F2D3 /* LubaUIShowcaseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LubaUIShowcaseApp.swift; sourceTree = "<group>"; };
 		8A3C2B1E2B0F5A8C00E1F2D3 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -141,22 +154,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F8FD256CBC5FA40109743399 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		FAE0E7A1248ED352000000AA /* Patterns */ = {
+		877A60C8D381FD1922D8B673 /* LubaUIShowcaseUITests */ = {
 			isa = PBXGroup;
 			children = (
-				FAE0E7A1248ED3520000000F /* Authentication.swift */,
-				FAE0E7A1248ED3520000001F /* Settings.swift */,
-				FAE0E7A1248ED3520000002F /* Onboarding.swift */,
-				FAE0E7A1248ED3520000003F /* SearchResults.swift */,
-				FAE0E7A1248ED3520000004F /* Dashboard.swift */,
-				FAE0E7A1248ED3520000005F /* Detail.swift */,
-				FAE0E7A1248ED3520000006F /* Subscription.swift */,
-				FAE0E7A1248ED3520000007F /* Offline.swift */,
+				19E46A82B92C3F7E42CD8D75 /* ShowcaseAccessibilityTests.swift */,
 			);
-			path = ../Examples/Patterns;
+			name = LubaUIShowcaseUITests;
+			path = LubaUIShowcaseUITests;
 			sourceTree = "<group>";
 		};
 		8A3C2B102B0F5A8C00E1F2D3 = {
@@ -165,6 +179,7 @@
 				8A3C2B1B2B0F5A8C00E1F2D3 /* LubaUIShowcase */,
 				FAE0E7A1248ED352000000AA /* Patterns */,
 				8A3C2B1A2B0F5A8C00E1F2D3 /* Products */,
+				877A60C8D381FD1922D8B673 /* LubaUIShowcaseUITests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -172,6 +187,7 @@
 			isa = PBXGroup;
 			children = (
 				8A3C2B192B0F5A8C00E1F2D3 /* LubaUIShowcase.app */,
+				76806012782982B6C2A1C70B /* LubaUIShowcaseUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -242,9 +258,42 @@
 			path = Screens;
 			sourceTree = "<group>";
 		};
+		FAE0E7A1248ED352000000AA /* Patterns */ = {
+			isa = PBXGroup;
+			children = (
+				FAE0E7A1248ED3520000000F /* Authentication.swift */,
+				FAE0E7A1248ED3520000001F /* Settings.swift */,
+				FAE0E7A1248ED3520000002F /* Onboarding.swift */,
+				FAE0E7A1248ED3520000003F /* SearchResults.swift */,
+				FAE0E7A1248ED3520000004F /* Dashboard.swift */,
+				FAE0E7A1248ED3520000005F /* Detail.swift */,
+				FAE0E7A1248ED3520000006F /* Subscription.swift */,
+				FAE0E7A1248ED3520000007F /* Offline.swift */,
+			);
+			path = ../Examples/Patterns;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		54CFD5E39E81AA0757A9469D /* LubaUIShowcaseUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 193341E7F68AFC9C2501A593 /* Build configuration list for PBXNativeTarget "LubaUIShowcaseUITests" */;
+			buildPhases = (
+				5CD2FECD88472414A200AC7E /* Sources */,
+				F8FD256CBC5FA40109743399 /* Frameworks */,
+				3A76BD60EBA203461793EC45 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CDC48BE23B88AFAB37044E24 /* PBXTargetDependency */,
+			);
+			name = LubaUIShowcaseUITests;
+			productName = LubaUIShowcaseUITests;
+			productReference = 76806012782982B6C2A1C70B /* LubaUIShowcaseUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		8A3C2B182B0F5A8C00E1F2D3 /* LubaUIShowcase */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8A3C2B272B0F5A8D00E1F2D3 /* Build configuration list for PBXNativeTarget "LubaUIShowcase" */;
@@ -275,6 +324,10 @@
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 2620;
 				TargetAttributes = {
+					54CFD5E39E81AA0757A9469D = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 8A3C2B182B0F5A8C00E1F2D3;
+					};
 					8A3C2B182B0F5A8C00E1F2D3 = {
 						CreatedOnToolsVersion = 15.0;
 					};
@@ -297,11 +350,19 @@
 			projectRoot = "";
 			targets = (
 				8A3C2B182B0F5A8C00E1F2D3 /* LubaUIShowcase */,
+				54CFD5E39E81AA0757A9469D /* LubaUIShowcaseUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		3A76BD60EBA203461793EC45 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8A3C2B172B0F5A8C00E1F2D3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -313,6 +374,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		5CD2FECD88472414A200AC7E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DFEB7A481CD62F427F31E628 /* ShowcaseAccessibilityTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8A3C2B152B0F5A8C00E1F2D3 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -380,7 +449,32 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		CDC48BE23B88AFAB37044E24 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = LubaUIShowcase;
+			target = 8A3C2B182B0F5A8C00E1F2D3 /* LubaUIShowcase */;
+			targetProxy = 5C7A145E5B658CE2A81C7C09 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		1559155C451F68ADA4C114BB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.shopofluba.LubaUIShowcaseUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LubaUIShowcase;
+			};
+			name = Debug;
+		};
 		8A3C2B252B0F5A8D00E1F2D3 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -523,7 +617,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.4.0;
+				MARKETING_VERSION = 0.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = de.shopofluba.LubaUIShowcase;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -551,7 +645,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.4.0;
+				MARKETING_VERSION = 0.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = de.shopofluba.LubaUIShowcase;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -560,9 +654,35 @@
 			};
 			name = Release;
 		};
+		F9CD118ED64BF86037522786 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.shopofluba.LubaUIShowcaseUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LubaUIShowcase;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		193341E7F68AFC9C2501A593 /* Build configuration list for PBXNativeTarget "LubaUIShowcaseUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9CD118ED64BF86037522786 /* Release */,
+				1559155C451F68ADA4C114BB /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		8A3C2B142B0F5A8C00E1F2D3 /* Build configuration list for PBXProject "LubaUIShowcase" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

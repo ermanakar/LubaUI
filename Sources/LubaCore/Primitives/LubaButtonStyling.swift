@@ -43,31 +43,30 @@ public struct LubaButtonStyleContext {
 /// Implement this protocol to create custom button styles. Use the `styling:` parameter
 /// on `LubaButton` (in LubaComponents) to apply your custom style.
 ///
+/// The context methods receive the active `LubaThemeColors`. Forward the legacy
+/// methods to the same logic with the default palette.
+///
 /// ```swift
 /// struct BrandStyle: LubaButtonStyling {
-///     func foregroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color { .white }
-///     func backgroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
-///         isPressed ? .blue.opacity(0.8) : .blue
+///     func foregroundColor(in context: LubaButtonStyleContext) -> Color {
+///         context.colors.textOnAccent
 ///     }
-///     func borderColor(isPressed: Bool, colorScheme: ColorScheme) -> Color? { nil }
-/// }
-///
-/// LubaButton("Continue", styling: BrandStyle()) { }
-/// ```
-///
-/// ## Theme-aware styles
-///
-/// The `in context:` members receive the active ``LubaThemeColors``. Implement
-/// those to follow the app's theme:
-///
-/// ```swift
-/// struct BrandStyle: LubaButtonStyling {
+///     func backgroundColor(in context: LubaButtonStyleContext) -> Color {
+///         context.isPressed ? context.colors.accentHover : context.colors.accent
+///     }
 ///     func foregroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
 ///         foregroundColor(in: LubaButtonStyleContext(isPressed: isPressed, colorScheme: colorScheme))
 ///     }
-///     func foregroundColor(in context: LubaButtonStyleContext) -> Color { context.colors.textOnAccent }
-///     // …
+///     func backgroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
+///         backgroundColor(in: LubaButtonStyleContext(isPressed: isPressed, colorScheme: colorScheme))
+///     }
+///     func borderColor(isPressed: Bool, colorScheme: ColorScheme) -> Color? { nil }
+///     var borderWidth: CGFloat { 0 }
+///     var defaultsToFullWidth: Bool { true }
+///     var haptic: LubaHapticStyle { .medium }
 /// }
+///
+/// LubaButton("Continue", styling: BrandStyle()) { }
 /// ```
 ///
 /// Styles that implement only the legacy members keep working unchanged — the

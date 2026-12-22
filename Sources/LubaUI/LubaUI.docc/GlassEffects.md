@@ -16,7 +16,7 @@ Apply glass to any view:
 
 ```swift
 Text("Floating label")
-    .padding(LubaSpacing.md)
+    .padding(luba.spacing.md)
     .lubaGlass(.subtle)
 ```
 
@@ -37,7 +37,7 @@ a custom tint. Material fallbacks use three different blur intensities.
 toolbar.lubaGlass(.subtle)
 
 // Floating card
-card.lubaGlass(.regular, cornerRadius: LubaRadius.lg)
+card.lubaGlass(.regular, cornerRadius: luba.radius.lg)
 
 // Full-screen overlay
 panel.lubaGlass(.prominent)

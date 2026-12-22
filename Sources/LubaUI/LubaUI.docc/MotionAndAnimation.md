@@ -12,13 +12,13 @@ LubaUI splits motion into two enums that serve different purposes. Understanding
 
 ```swift
 // Scale feedback on press
-.scaleEffect(isPressed ? LubaMotion.pressScale : 1.0)
+.scaleEffect(luba.motion.pressScale(isPressed ? LubaMotion.pressScale : 1.0))
 
 // Opacity for loading states
 .opacity(isLoading ? LubaMotion.loadingContentOpacity : 1.0)
 
 // Staggered animation delays
-.animation(.default.delay(LubaMotion.stagger(index: index)))
+.animation(luba.motion.stagger(index: index), value: isVisible)
 ```
 
 **Press scale hierarchy:** Smaller elements need more exaggerated scale change to feel responsive, while larger elements need less to avoid looking jarring:
@@ -31,13 +31,13 @@ LubaUI splits motion into two enums that serve different purposes. Understanding
 
 ### LubaAnimations — Applied Animations
 
-`LubaAnimations` provides `Animation` objects and `AnyTransition` values. Use these for `withAnimation()` blocks, `.animation()` modifiers, and `.transition()` calls.
+`LubaAnimations` provides `Animation` objects and `AnyTransition` values. Resolve these through `luba.motion` to respect Reduce Motion and the app configuration. Declare `@LubaEnvironment private var luba` in your view.
 
 **Spring presets:**
 
 ```swift
-withAnimation(LubaAnimations.quick) { isExpanded.toggle() }
-withAnimation(LubaAnimations.bouncy) { showConfetti = true }
+luba.motion.run(LubaAnimations.quick) { isExpanded.toggle() }
+luba.motion.runDecorative(LubaAnimations.bouncy) { showConfetti = true }
 ```
 
 | Preset | Feel |
@@ -58,16 +58,15 @@ withAnimation(LubaAnimations.bouncy) { showConfetti = true }
 **Transitions:**
 
 ```swift
-content
-    .transition(.lubaSlideUp)  // Slide up + fade
-    .transition(.lubaScale)    // Scale from center
-    .transition(.lubaFade)     // Opacity only
+content.transition(luba.motion.transition(.lubaSlideUp))
+content.transition(luba.motion.transition(.lubaScale))
+content.transition(luba.motion.transition(.lubaFade))
 ```
 
 **View modifier:**
 
 ```swift
-view.lubaAnimation(.bouncy, value: isActive)
+view.animation(luba.motion.decorative(LubaAnimations.bouncy), value: isActive)
 ```
 
 ### When to Use Which
@@ -76,9 +75,9 @@ view.lubaAnimation(.bouncy, value: isActive)
 |------|-----|
 | A value for `.scaleEffect()` | `LubaMotion.pressScale` |
 | A value for `.opacity()` | `LubaMotion.loadingContentOpacity` |
-| An `Animation` for `withAnimation()` | `LubaAnimations.quick` |
-| A `.transition()` | `.lubaSlideUp` |
-| A stagger delay | `LubaMotion.stagger(index:)` |
+| A state change | `luba.motion.run(LubaAnimations.quick) { … }` |
+| A transition | `luba.motion.transition(.lubaSlideUp)` |
+| A staggered animation | `luba.motion.stagger(index:)` |
 
 ### Respecting Reduced Motion
 

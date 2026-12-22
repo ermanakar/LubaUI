@@ -7,13 +7,8 @@
 //
 //  Usage:
 //  ```swift
-//  // Make any view tappable with the Luba feel
-//  Image(systemName: "heart.fill")
-//      .lubaPressable { print("Tapped!") }
-//
-//  // Customize the feel
-//  LubaCard { content }
-//      .lubaPressable(scale: 0.98, haptic: .medium) { navigate() }
+//  Button("Favorite") { toggleFavorite() }
+//      .buttonStyle(LubaPressableButtonStyle())
 //  ```
 //
 
@@ -128,8 +123,8 @@ public struct LubaPressableModifier: ViewModifier {
 public extension View {
     /// Make any view pressable with the Luba feel.
     ///
-    /// This extracts the core press interaction so it can be applied to any view —
-    /// not just buttons. Cards, images, list rows, custom components — anything.
+    /// This gesture alone provides no keyboard or VoiceOver activation.
+    /// For an action, prefer a native Button with LubaPressableButtonStyle.
     ///
     /// - Parameters:
     ///   - scale: How much the view shrinks on press (default: 0.97)
@@ -217,25 +212,29 @@ private struct PressStateKey: PreferenceKey {
 // MARK: - Preview
 
 #Preview("Pressable Modifier") {
-    VStack(spacing: 24) {
-        Text("Tap me!")
-            .font(.headline)
-            .padding()
-            .background(LubaColors.surface)
-            .cornerRadius(12)
-            .lubaPressable { print("Tapped!") }
+    struct PreviewWrapper: View {
+        @State private var count = 0
 
-        Image(systemName: "heart.fill")
-            .font(.system(size: 48))
-            .foregroundStyle(LubaColors.accent)
-            .lubaPressable(haptic: .medium) { print("Loved!") }
-
-        RoundedRectangle(cornerRadius: 16)
-            .fill(LubaColors.accentSubtle)
-            .frame(width: 200, height: 100)
-            .overlay(Text("Card").foregroundStyle(LubaColors.textPrimary))
-            .lubaPressable(scale: 0.98) { print("Card tapped!") }
+        var body: some View {
+            VStack(spacing: LubaSpacing.lg) {
+                Text("Favorites: \(count)")
+                    .font(LubaTypography.headline)
+                HStack(spacing: LubaSpacing.lg) {
+                    Image(systemName: "heart.fill")
+                        .font(LubaTypography.title)
+                        .foregroundStyle(LubaColors.accent)
+                        .padding(LubaSpacing.md)
+                        .contentShape(Rectangle())
+                        .lubaPressable(haptic: .medium) { count += 1 }
+                        .accessibilityHidden(true)
+                    Button("Add favorite") { count += 1 }
+                        .buttonStyle(LubaPressableButtonStyle())
+                }
+            }
+            .padding(LubaSpacing.lg)
+            .background(LubaColors.background)
+        }
     }
-    .padding()
-    .background(LubaColors.background)
+
+    return PreviewWrapper()
 }

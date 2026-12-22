@@ -2,225 +2,190 @@
 //  ComposabilityScreen.swift
 //  LubaUIShowcase
 //
-//  The crown jewel — demonstrating composable modifiers over inheritance.
-//
 
 import SwiftUI
 import LubaUI
 
 struct ComposabilityScreen: View {
+    @LubaEnvironment private var luba
     @State private var isExpanded = false
-    @State private var isLoading = false
     @State private var usePressable = true
     @State private var useShimmer = false
     @State private var useGlass = false
     @State private var useExpandable = false
     @State private var mixExpanded = false
-    @State private var tapCount = 0
+    @State private var demoCount = 0
+    @State private var glassCount = 0
 
     var body: some View {
         ShowcaseScreen("Composability") {
             ShowcaseHeader(
                 title: "Composability",
-                description: "Start with a native button. Add press feedback, expansion, and a shared theme."
+                description: "Start with a native button. Add press feedback, expansion and a shared theme."
             )
 
-            // Stacking Primitives
-            DemoSection(title: "Stacking Primitives") {
-                VStack(spacing: LubaSpacing.md) {
-                    Button { isExpanded.toggle() } label: {
-                        LubaCard(elevation: .low) {
-                            VStack(alignment: .leading, spacing: LubaSpacing.sm) {
-                                HStack {
-                                    LubaCircledIcon("hand.tap.fill", size: .sm, style: .subtle)
-                                    Text("Pressable + Expandable")
-                                        .font(LubaTypography.headline)
-                                        .foregroundStyle(LubaColors.textPrimary)
-                                }
-
-                                Text("A native button keeps activation semantics. The style adds feedback; the modifier reveals detail.")
-                                    .font(LubaTypography.bodySmall)
-                                    .foregroundStyle(LubaColors.textSecondary)
+            DemoSection(title: "Stacking primitives") {
+                Button {
+                    isExpanded.toggle()
+                    luba.haptics.trigger(.light)
+                } label: {
+                    LubaCard(elevation: .low) {
+                        VStack(alignment: .leading, spacing: luba.spacing.sm) {
+                            HStack {
+                                LubaCircledIcon("hand.tap.fill", size: .sm, style: .subtle)
+                                    .accessibilityHidden(true)
+                                Text("Pressable + Expandable")
+                                    .font(luba.fonts.headline)
+                                    .foregroundStyle(luba.colors.textPrimary)
+                                Spacer()
+                                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                                    .foregroundStyle(luba.colors.accent)
+                                    .accessibilityHidden(true)
                             }
+                            Text(isExpanded ? "Hide details" : "Show details")
+                                .font(luba.fonts.bodySmall)
+                                .foregroundStyle(luba.colors.textSecondary)
                         }
+                    }
+                    .lubaMinTouchTarget(luba)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(LubaPressableButtonStyle())
+                .accessibilityLabel("Pressable and expandable details")
+                .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+                .accessibilityIdentifier("composition.details")
+                .lubaExpandable(isExpanded: $isExpanded) {
+                    LubaCard(elevation: .flat, style: .outlined) {
+                        Text("The button handles activation. Its style adds press feedback and the expandable modifier reveals this detail.")
+                            .font(luba.fonts.bodySmall)
+                            .foregroundStyle(luba.colors.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            }
+
+            DemoSection(title: "Mix & match") {
+                LubaCard(elevation: .flat, style: .outlined) {
+                    VStack(spacing: 0) {
+                        LubaToggle(isOn: $usePressable, label: "Press feedback")
+                        LubaDivider()
+                        LubaToggle(isOn: $useShimmer, label: "Shimmer")
+                        LubaDivider()
+                        LubaToggle(isOn: $useGlass, label: "Glass")
+                        LubaDivider()
+                        LubaToggle(isOn: $useExpandable, label: "Expandable")
+                            .accessibilityIdentifier("composition.expandable")
+                    }
+                }
+                demoCard
+            }
+
+            DemoSection(title: "Glass and press feedback") {
+                glassButton
+            }
+
+            DemoSection(title: "How it works") {
+                CodeBlock {
+                    Text("""
+                    Button("Show details") {
+                        expanded.toggle()
                     }
                     .buttonStyle(LubaPressableButtonStyle())
-                    .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
-                    .lubaExpandable(isExpanded: $isExpanded) {
-                        LubaCard(elevation: .flat, style: .outlined) {
-                            VStack(alignment: .leading, spacing: LubaSpacing.sm) {
-                                Text("Expanded content")
-                                    .font(LubaTypography.headline)
-                                    .foregroundStyle(LubaColors.textPrimary)
-                                Text("This section appeared because the card above uses .lubaExpandable(). The press feedback came from LubaPressableButtonStyle. Neither knows about the other — they just compose.")
-                                    .font(LubaTypography.caption)
-                                    .foregroundStyle(LubaColors.textSecondary)
-                            }
-                        }
-                    }
-
-                    Text("Tap the card above")
-                        .font(LubaTypography.caption)
-                        .foregroundStyle(LubaColors.textTertiary)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-
-            // Mix & Match
-            DemoSection(title: "Mix & Match") {
-                VStack(spacing: LubaSpacing.md) {
-                    // Toggle controls
-                    LubaCard(elevation: .flat, style: .outlined) {
-                        VStack(spacing: 0) {
-                            LubaToggle(isOn: $usePressable, label: "Pressable")
-                            LubaDivider()
-                            LubaToggle(isOn: $useShimmer, label: "Shimmerable")
-                            LubaDivider()
-                            LubaToggle(isOn: $useGlass, label: "Glass")
-                            LubaDivider()
-                            LubaToggle(isOn: $useExpandable, label: "Expandable")
-                        }
-                    }
-
-                    // Demo card with toggled primitives
-                    demoCard
-                }
-            }
-
-            // Glass + Press
-            DemoSection(title: "Glass + Pressable") {
-                ZStack {
-                    LinearGradient(
-                        colors: [
-                            Color(hex: 0x6B8068),
-                            Color(hex: 0x3D5A3E),
-                            Color(hex: 0x8FB58C)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
+                    .accessibilityValue(
+                        expanded ? "Expanded" : "Collapsed"
                     )
-                    .frame(height: 160)
-                    .clipShape(RoundedRectangle(cornerRadius: LubaRadius.md, style: .continuous))
-
-                    HStack {
-                        VStack(alignment: .leading, spacing: LubaSpacing.xs) {
-                            Text("Glass Card")
-                                .font(LubaTypography.headline)
-                                .foregroundStyle(LubaColors.textPrimary)
-                            Text("Tap count: \(tapCount)")
-                                .font(LubaTypography.caption)
-                                .foregroundStyle(LubaColors.textSecondary)
-                        }
-                        Spacer()
-                        Image(systemName: "hand.tap.fill")
-                            .font(LubaTypography.title2)
-                            .foregroundStyle(LubaColors.accent)
+                    .lubaExpandable(isExpanded: $expanded) {
+                        Text("More details")
                     }
-                    .padding(LubaSpacing.lg)
-                    .lubaGlass()
-                    .lubaPressable { tapCount += 1 }
-                    .padding(LubaSpacing.lg)
+                    """)
+                    .foregroundStyle(luba.colors.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
+                CopyableCode(code: "view.lubaShimmerable(isLoading: true)")
+                CopyableCode(code: "view.lubaGlass(.subtle)")
             }
-
-            // Code Examples
-            DemoSection(title: "How It Works") {
-                VStack(spacing: LubaSpacing.sm) {
-                    CopyableCode(code: "view.lubaPressable { action() }")
-                    CopyableCode(code: "view.lubaShimmerable(isLoading: true)")
-                    CopyableCode(code: "view.lubaGlass(.subtle, tint: .blue)")
-                    CopyableCode(code: "view.lubaExpandable(isExpanded: $exp) { }")
-                }
-            }
-
-            // Before/After
-            DemoSection(title: "Composition Pattern") {
-                CodeBlock {
-                    VStack(alignment: .leading, spacing: LubaSpacing.xs) {
-                        Text("// Stack any combination of primitives")
-                            .foregroundStyle(LubaColors.textTertiary)
-                        Text("LubaCard { content }")
-                            .foregroundStyle(LubaColors.textPrimary)
-                        Text("    .lubaGlass(.subtle)")
-                            .foregroundStyle(LubaColors.accent)
-                        Text("    .lubaPressable { doSomething() }")
-                            .foregroundStyle(LubaColors.accent)
-                        Text("    .lubaShimmerable(isLoading: loading)")
-                            .foregroundStyle(LubaColors.accent)
-                    }
-                }
-            }
-
-            PhilosophyCard(
-                icon: "arrow.triangle.branch",
-                title: "Infinite Combinations",
-                description: "Compose the behaviors your interface needs. Test combined gestures in context, and use native controls for keyboard and VoiceOver activation."
-            )
         }
     }
 
-    // MARK: - Components
-
-    @ViewBuilder
     private var demoCard: some View {
-        let card = LubaCard(elevation: .low) {
-            VStack(alignment: .leading, spacing: LubaSpacing.sm) {
-                HStack {
-                    Text("Demo Card")
-                        .font(LubaTypography.headline)
-                        .foregroundStyle(LubaColors.textPrimary)
-                    Spacer()
-                    activeModifierBadges
+        Button {
+            if usePressable { luba.haptics.trigger(.light) }
+            if useExpandable {
+                mixExpanded.toggle()
+            } else {
+                demoCount += 1
+            }
+        } label: {
+            LubaCard(elevation: .low, style: useGlass ? .glass : .filled) {
+                VStack(alignment: .leading, spacing: luba.spacing.sm) {
+                    Text("Demo card")
+                        .font(luba.fonts.headline)
+                        .foregroundStyle(luba.colors.textPrimary)
+                    Text(useExpandable ? (mixExpanded ? "Hide details" : "Show details") : "Increase count · \(demoCount)")
+                        .font(luba.fonts.bodySmall)
+                        .foregroundStyle(luba.colors.textSecondary)
                 }
-
-                Text("Toggle the switches above to add or remove primitives from this card in real time.")
-                    .font(LubaTypography.bodySmall)
-                    .foregroundStyle(LubaColors.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .lubaShimmerable(isLoading: useShimmer)
+            .lubaMinTouchTarget(luba)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(LubaPressableButtonStyle(scale: usePressable ? LubaMotion.pressScale : 1))
+        .accessibilityLabel(useExpandable ? "Demo card details" : "Increase demo card count")
+        .accessibilityValue(useExpandable ? (mixExpanded ? "Expanded" : "Collapsed") : demoCount.formatted())
+        .accessibilityIdentifier("composition.demo")
+        .lubaExpandable(isExpanded: $mixExpanded) {
+            LubaCard(elevation: .flat, style: .outlined) {
+                Text("Expansion works even with press feedback turned off.")
+                    .font(luba.fonts.bodySmall)
+                    .foregroundStyle(luba.colors.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .onChange(of: useExpandable) { enabled in
+            if !enabled { mixExpanded = false }
+        }
+    }
 
-        let shimmerableCard = card
-            .lubaShimmerable(isLoading: useShimmer)
-
-        let glassOrPlain = useGlass
-            ? AnyView(shimmerableCard.lubaGlass(.subtle))
-            : AnyView(shimmerableCard)
-
-        let pressableOrNot = usePressable
-            ? AnyView(glassOrPlain.lubaPressable { mixExpanded.toggle() })
-            : AnyView(glassOrPlain)
-
-        if useExpandable {
-            pressableOrNot
-                .lubaExpandable(isExpanded: $mixExpanded) {
-                    LubaCard(elevation: .flat, style: .outlined) {
-                        Text("Expanded via .lubaExpandable()")
-                            .font(LubaTypography.caption)
-                            .foregroundStyle(LubaColors.textSecondary)
-                            .frame(maxWidth: .infinity)
-                    }
+    private var glassButton: some View {
+        Button {
+            glassCount += 1
+            luba.haptics.trigger(.light)
+        } label: {
+            HStack(spacing: luba.spacing.sm) {
+                VStack(alignment: .leading, spacing: luba.spacing.xs) {
+                    Text("Glass card")
+                        .font(luba.fonts.headline)
+                        .foregroundStyle(luba.colors.textPrimary)
+                    Text("Increase count · \(glassCount)")
+                        .font(luba.fonts.bodySmall)
+                        .foregroundStyle(luba.colors.textSecondary)
                 }
-        } else {
-            pressableOrNot
+                Spacer()
+                Image(systemName: "hand.tap.fill")
+                    .font(luba.fonts.title2)
+                    .foregroundStyle(luba.colors.accent)
+                    .accessibilityHidden(true)
+            }
+            .padding(luba.spacing.lg)
+            .lubaMinTouchTarget(luba)
+            .lubaGlass()
+            .contentShape(Rectangle())
         }
-    }
-
-    private var activeModifierBadges: some View {
-        HStack(spacing: LubaSpacing.xs) {
-            if usePressable { modifierBadge("P") }
-            if useShimmer { modifierBadge("S") }
-            if useGlass { modifierBadge("G") }
-            if useExpandable { modifierBadge("E") }
-        }
-    }
-
-    private func modifierBadge(_ letter: String) -> some View {
-        Text(letter)
-            .font(LubaTypography.custom(size: 10, weight: .bold))
-            .foregroundStyle(LubaColors.accent)
-            .frame(width: 20, height: 20)
-            .background(LubaColors.accentSubtle)
-            .clipShape(Circle())
+        .buttonStyle(LubaPressableButtonStyle())
+        .accessibilityLabel("Increase glass card count")
+        .accessibilityValue(glassCount.formatted())
+        .accessibilityIdentifier("composition.glass")
+        .padding(luba.spacing.lg)
+        .background(
+            LinearGradient(
+                colors: [luba.colors.accentSubtle, luba.colors.infoSubtle, luba.colors.accentSubtle],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            in: RoundedRectangle(cornerRadius: luba.radius.md, style: .continuous)
+        )
     }
 }
 

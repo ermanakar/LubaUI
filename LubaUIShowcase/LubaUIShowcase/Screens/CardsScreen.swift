@@ -9,8 +9,8 @@ import SwiftUI
 import LubaUI
 
 struct CardsScreen: View {
-    @State private var selectedCard: Int? = nil
-    @State private var tapCount = 0
+    @LubaEnvironment private var luba
+    @State private var selectedCard: Int?
 
     var body: some View {
         ShowcaseScreen("Cards") {
@@ -47,55 +47,32 @@ struct CardsScreen: View {
                 }
             }
 
-            // Composability — The Key Feature
             DemoSection(title: "Pressable Cards") {
-                VStack(alignment: .leading, spacing: LubaSpacing.sm) {
-                    Text("Cards become tappable via composition:")
-                        .font(LubaTypography.caption)
-                        .foregroundStyle(LubaColors.textSecondary)
-
-                    VStack(spacing: LubaSpacing.md) {
-                        ForEach(0..<3) { index in
-                            LubaCard(
-                                elevation: selectedCard == index ? .medium : .low,
-                                style: .filled
-                            ) {
-                                HStack {
-                                    VStack(alignment: .leading, spacing: LubaSpacing.xs) {
-                                        Text("Option \(index + 1)")
-                                            .font(LubaTypography.headline)
-                                            .foregroundStyle(LubaColors.textPrimary)
-                                        Text("Tap to select")
-                                            .font(LubaTypography.caption)
-                                            .foregroundStyle(LubaColors.textSecondary)
-                                    }
-                                    Spacer()
-                                    if selectedCard == index {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .foregroundStyle(LubaColors.accent)
-                                    }
-                                }
-                            }
-                            .lubaPressable(scale: LubaMotion.pressScaleProminent) {
-                                selectedCard = index
-                            }
-                        }
+                VStack(alignment: .leading, spacing: luba.spacing.md) {
+                    Text("Choose one card. Each is the label of a native button.")
+                        .font(luba.fonts.bodySmall)
+                        .foregroundStyle(luba.colors.textSecondary)
+                    ForEach(1...3, id: \.self) { option in
+                        optionButton(option)
                     }
                 }
             }
 
-            // Code Example
             DemoSection(title: "Composition Pattern") {
-                LubaCard(elevation: .flat, style: .outlined) {
-                    VStack(alignment: .leading, spacing: LubaSpacing.sm) {
-                        Text("// Make any card tappable")
-                            .foregroundStyle(LubaColors.textTertiary)
-                        Text("LubaCard { content }")
-                            .foregroundStyle(LubaColors.textPrimary)
-                        Text("    .lubaPressable { action() }")
-                            .foregroundStyle(LubaColors.accent)
+                CodeBlock {
+                    Text("""
+                    Button {
+                        selectedCard = 1
+                    } label: {
+                        LubaCard { Text("Option 1") }
                     }
-                    .font(LubaTypography.code)
+                    .buttonStyle(LubaPressableButtonStyle())
+                    .accessibilityAddTraits(
+                        selectedCard == 1 ? .isSelected : []
+                    )
+                    """)
+                    .foregroundStyle(luba.colors.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
                 
@@ -169,6 +146,33 @@ struct CardsScreen: View {
         }
     }
     
+    private func optionButton(_ option: Int) -> some View {
+        let selected = selectedCard == option
+        return Button {
+            guard !selected else { return }
+            selectedCard = option
+            luba.haptics.trigger(.selection)
+        } label: {
+            LubaCard(elevation: selected ? .medium : .low) {
+                HStack(spacing: luba.spacing.md) {
+                    Text("Option \(option)")
+                        .font(luba.fonts.headline)
+                        .foregroundStyle(luba.colors.textPrimary)
+                    Spacer()
+                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(selected ? luba.colors.accent : luba.colors.textSecondary)
+                        .accessibilityHidden(true)
+                }
+            }
+            .lubaMinTouchTarget(luba)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(LubaPressableButtonStyle(scale: LubaMotion.pressScaleProminent))
+        .accessibilityLabel("Option \(option)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("cards.option.\(option)")
+    }
+
     private func cardDemo(elevation: LubaCardElevation, name: String, subtitle: String) -> some View {
         LubaCard(elevation: elevation) {
             HStack {

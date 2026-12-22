@@ -1,6 +1,6 @@
 # LubaUI showcase
 
-An interactive catalog and set of compositions for LubaUI 0.4.0. The Xcode
+An interactive catalog and set of compositions for LubaUI 0.4.1. The Xcode
 project references the package in the repository root and deliberately keeps
 `import LubaUI`, exercising the convenience umbrella after the module split.
 
@@ -21,6 +21,19 @@ Keep personal signing settings out of version control.
   `LubaPressableButtonStyle`, then adds expandable detail. Lower-level gesture
   examples still require app-specific keyboard and VoiceOver consideration.
 - The home-screen leaf/moon button changes the appearance.
+
+## Accessibility checks
+
+Choose **Primitives → Pressable** for selection, **Long Pressable** for hold
+cancellation and confirmation, and **Composability** for expansion. Explore
+**Components → Cards**, **Foundation → Configuration** and **Patterns → Settings**
+with larger text, a keyboard and VoiceOver.
+
+From the package root, run `bash Scripts/check-showcase.sh "$SIMULATOR_UDID"`
+on an iPhone or iPad simulator with OS 17 or later. On Xcode 27 with an
+OS 27 simulator, the suite also verifies VoiceOver speech and focus order.
+The UI tests have a separate deployment target from the iOS 16 app. Follow the [physical review](../docs/AccessibilityQA.md)
+before a Swift release.
 
 ## Repeatable captures
 

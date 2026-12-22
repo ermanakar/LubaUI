@@ -54,8 +54,22 @@ interface Finding {
   suggestion: string;
 }
 
+// Recognize only the documented sibling-button pattern. Check the original
+// closure too: masking turns archive("x") into what looks like archive().
+function hasHoldAlternative(lines: string[], original: string[], index: number) {
+  const gesture = /\.(?:onLongPressGesture|lubaLongPressable)\b/.exec(lines[index]);
+  if (!gesture || !/^\s*(?:Luba)?Button\b/.test(lines[index + 1] ?? "")) return false;
+  const shortcut = original[index].slice(gesture.index + gesture[0].length);
+  const handler = /^(?:\([^(){}]*\))?\s*\{\s*([\w.]+)\(\s*\)\s*\}\s*$/.exec(shortcut)?.[1];
+  const button = /^\s*(?:Luba)?Button\s*\(\s*"[^"\s][^"]*"\s*\)\s*\{\s*([\w.]+)\(\s*\)\s*\}\s*$/.exec(original[index + 1]);
+  return !!handler && handler === button?.[1] &&
+    !/^\s*\.(?:hidden|accessibilityHidden|disabled)\b/.test(lines[index + 2] ?? "");
+}
+
 export function auditView(source: string) {
-  const lines = maskSwift(source.replace(/\r\n?/g, "\n")).split("\n");
+  const normalized = source.replace(/\r\n?/g, "\n");
+  const lines = maskSwift(normalized).split("\n");
+  const original = normalized.split("\n");
   const findings: Finding[] = [];
   const limit = 50;
   for (const [index, line] of lines.entries()) {
@@ -84,6 +98,10 @@ export function auditView(source: string) {
     }
     if (/\.(?:onTapGesture|lubaPressable)\b/.test(line)) {
       add("gesture-action", "For primary actions, prefer a native Button with .buttonStyle(LubaPressableButtonStyle()) for keyboard and VoiceOver support.");
+    }
+    if (/\.(?:onLongPressGesture|lubaLongPressable)\b/.test(line) &&
+        !hasHoldAlternative(lines, original, index)) {
+      add("hold-action", "Check for a visible Button that offers the same action and confirmation flow to VoiceOver and keyboard users.");
     }
     if (/\bLubaIconButton\s*\(\s*icon\s*:/.test(line)) {
       add("icon-initializer", "Pass the symbol name as the first, unlabeled argument to LubaIconButton.");

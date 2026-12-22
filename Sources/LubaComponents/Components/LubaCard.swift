@@ -7,12 +7,12 @@
 //  Architecture:
 //  - Elevation tokens define shadow behavior
 //  - Uses LubaMotion for animations
-//  - Pressable via `.lubaPressable()` modifier (composable)
+//  - Use as a native Button label for press feedback and keyboard activation
 //
 //  To make a card tappable:
 //  ```swift
-//  LubaCard { content }
-//      .lubaPressable(scale: LubaMotion.pressScaleProminent) { action() }
+//  Button(action: action) { LubaCard { content } }
+//      .buttonStyle(LubaPressableButtonStyle(scale: LubaMotion.pressScaleProminent))
 //  ```
 //
 
@@ -94,10 +94,10 @@ public enum LubaCardTokens {
 /// }
 /// ```
 ///
-/// Make it tappable (composable):
+/// Give a card one primary action. Keep other controls outside this label.
 /// ```swift
-/// LubaCard { content }
-///     .lubaPressable(scale: LubaMotion.pressScaleProminent) { action() }
+/// Button(action: action) { LubaCard { content } }
+///     .buttonStyle(LubaPressableButtonStyle(scale: LubaMotion.pressScaleProminent))
 /// ```
 public struct LubaCard<Content: View>: View {
     @LubaEnvironment private var luba
@@ -213,8 +213,9 @@ public struct LubaCard<Content: View>: View {
 // MARK: - Convenience Modifiers
 
 public extension LubaCard {
-    /// Make this card tappable with press feedback.
-    /// Shorthand for `.lubaPressable(scale:haptic:action:)`.
+    /// Add a tap gesture using `.lubaPressable(scale:haptic:action:)`.
+    /// For primary actions, wrap the card in a native Button and apply
+    /// `LubaPressableButtonStyle` for keyboard and VoiceOver activation.
     func onTap(
         scale: CGFloat = LubaMotion.pressScaleProminent,
         haptic: LubaHapticStyle = .light,
@@ -281,25 +282,15 @@ private func cardElevation(for name: String) -> LubaCardElevation {
     .background(LubaColors.background)
 }
 
-#Preview("Tappable Card (New Pattern)") {
-    LubaCard {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Tappable Card")
-                    .font(LubaTypography.headline)
-                    .foregroundStyle(LubaColors.textPrimary)
-                Text("Using .lubaPressable() modifier")
-                    .font(LubaTypography.caption)
-                    .foregroundStyle(LubaColors.textSecondary)
-            }
-            Spacer()
-            Image(systemName: "chevron.right")
-                .foregroundStyle(LubaColors.textTertiary)
+#Preview("Tappable Card") {
+    Button {
+        print("Open notes")
+    } label: {
+        LubaCard {
+            Label("Open notes", systemImage: "doc.text")
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
-    .lubaPressable(scale: LubaMotion.pressScaleProminent) {
-        print("Tapped!")
-    }
-    .padding(20)
-    .background(LubaColors.background)
+    .buttonStyle(LubaPressableButtonStyle(scale: LubaMotion.pressScaleProminent))
+    .padding()
 }

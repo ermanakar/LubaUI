@@ -21,29 +21,30 @@ LubaButton("Overlay", style: .glass) { }      // Frosted glass
 
 ### Creating a Custom Style
 
-Implement `LubaButtonStyling` to define colors for normal and pressed states in both color schemes:
+Override the context methods to use the active theme, including the pressed fill and its matching label color. The required legacy methods below forward to the same logic with the default palette.
 
 ```swift
 struct BrandStyle: LubaButtonStyling {
+    func foregroundColor(in context: LubaButtonStyleContext) -> Color {
+        context.colors.textOnAccent
+    }
+    func backgroundColor(in context: LubaButtonStyleContext) -> Color {
+        context.isPressed ? context.colors.accentHover : context.colors.accent
+    }
     func foregroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
-        .white
+        foregroundColor(in: LubaButtonStyleContext(isPressed: isPressed, colorScheme: colorScheme))
     }
-
     func backgroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
-        isPressed ? Color.blue.opacity(0.8) : Color.blue
+        backgroundColor(in: LubaButtonStyleContext(isPressed: isPressed, colorScheme: colorScheme))
     }
-
-    func borderColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
-        .clear
-    }
-
+    func borderColor(isPressed: Bool, colorScheme: ColorScheme) -> Color? { nil }
     var borderWidth: CGFloat { 0 }
     var defaultsToFullWidth: Bool { true }
     var haptic: LubaHapticStyle { .medium }
 }
 ```
 
-Use the `styling:` parameter (not `style:`) when passing a custom style:
+Pass custom styles through `styling:`.
 
 ```swift
 LubaButton("Continue", styling: BrandStyle()) { }
@@ -53,6 +54,9 @@ LubaButton("Continue", styling: BrandStyle()) { }
 
 | Property/Method | Purpose |
 |-----------------|---------|
+| `foregroundColor(in:)` | Theme-aware text and icon color |
+| `backgroundColor(in:)` | Theme-aware fill color |
+| `borderColor(in:)` | Theme-aware border stroke color |
 | `foregroundColor(isPressed:colorScheme:)` | Text and icon color |
 | `backgroundColor(isPressed:colorScheme:)` | Fill color |
 | `borderColor(isPressed:colorScheme:)` | Border stroke color |

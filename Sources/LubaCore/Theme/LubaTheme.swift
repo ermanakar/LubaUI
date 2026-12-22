@@ -24,7 +24,7 @@ import SwiftUI
 ///
 /// ```swift
 /// let custom = LubaThemeConfiguration(
-///     colors: .accented(Color(hex: 0x2F5FD0))
+///     colors: .accented(.accentColor)
 /// )
 /// ContentView().lubaTheme(custom)
 /// ```
@@ -84,7 +84,7 @@ public struct LubaThemeConfiguration: Sendable {
 /// or derive a coherent accent ramp in one call:
 ///
 /// ```swift
-/// LubaThemeColors.accented(Color(hex: 0x2F5FD0))
+/// LubaThemeColors.accented(.accentColor)
 /// ```
 public struct LubaThemeColors: Sendable {
 
@@ -285,7 +285,7 @@ public struct LubaThemeColors: Sendable {
     /// focus border, informational color, and chart lead color from it.
     ///
     /// ```swift
-    /// let theme = LubaThemeConfiguration(colors: .accented(Color(hex: 0x2F5FD0)))
+    /// let theme = LubaThemeConfiguration(colors: .accented(.accentColor))
     /// ```
     public static func accented(
         _ accent: Color,

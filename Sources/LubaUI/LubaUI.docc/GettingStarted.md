@@ -14,7 +14,7 @@ Or add it to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ermanakar/LubaUI.git", from: "0.4.0"),
+    .package(url: "https://github.com/ermanakar/LubaUI.git", from: "0.4.1"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: ["LubaUI"]),
@@ -52,9 +52,9 @@ struct SettingsExample: View {
 
 ### Key Concepts
 
-**Use tokens, not magic numbers.** Instead of `.padding(16)`, write `.padding(LubaSpacing.lg)`. Tokens give every value a name and make refactoring trivial.
+**Read the active theme.** Use `.padding(luba.spacing.lg)` to follow the selected density.
 
-**Compose behaviors with primitives.** Instead of wrapping views in custom gesture handlers, apply modifiers like `.lubaPressable()` or the `LubaExpandable` container.
+**Keep native activation.** Wrap a tappable card in a `Button` with `LubaPressableButtonStyle`. Give hold and swipe shortcuts a visible button that performs the same action for keyboard and VoiceOver users. See <doc:ComposablePrimitives>.
 
 **Configure globally with LubaConfig.** Disable haptics, adjust animation speed, or enable high-contrast mode for an entire view hierarchy:
 

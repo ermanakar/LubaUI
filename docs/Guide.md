@@ -2,51 +2,51 @@
 
 [0.4.0 migration](MigratingTo0.4.md) · [Quick start](../README.md) · [API documentation](../Sources/LubaUI/LubaUI.docc/LubaUI.md)
 
-## Primitives — Make Anything Interactive
+## Press feedback and gesture shortcuts
 
-This is the core idea. Behaviors aren't locked inside components — they're modifiers you can attach to *any* view.
+### Give a card a primary action
 
-### `.lubaPressable()` — Tap anything
+Wrap the card in a native `Button` for keyboard and VoiceOver activation.
+`LubaPressableButtonStyle` adds press feedback. Keep secondary controls
+outside the label so each action gets its own focus target. The lower-level
+`.lubaPressable()` gesture alone supplies no native button semantics.
 
 ```swift
-// A card that feels like a button
-LubaCard {
-    Text("Tap me")
+Button(action: navigate) {
+    LubaCard { Text("Open notes") }
 }
-.lubaPressable { print("Tapped!") }
-
-// An image that responds to touch
-Image("hero")
-    .lubaPressable(scale: 0.98) { showDetail = true }
+.buttonStyle(LubaPressableButtonStyle(scale: LubaMotion.pressScaleProminent))
 ```
 
-### `.lubaSwipeable()` — Swipe actions on any row
+### Add swipe actions
+
+Keep a visible control for people who use a keyboard or cannot swipe. For
+destructive actions, disable full swipe and ask for confirmation in the same
+handler for every input method.
 
 ```swift
-// Swipe to delete
-MessageRow()
-    .lubaSwipeable(trailing: [.delete { removeItem() }])
-
-// Multiple actions
-MessageRow()
-    .lubaSwipeable(
-        leading: [.pin { pinMessage() }],
-        trailing: [.archive { archive() }, .delete { delete() }]
-    )
+VStack {
+    Text("Field notes")
+        .lubaSwipeable(trailing: [.archive { archive() }], allowsFullSwipe: false)
+    Button("Archive") { archive() }
+}
 ```
 
-### `.lubaLongPressable()` — Long press with progress
+### Add a long press with progress
+
+A hold can be an optional shortcut. Give the same action a visible button.
+Here only the redundant hold hint is hidden from VoiceOver. Keep meaningful
+content such as a document title accessible. A progress ring gives feedback
+during the hold and does not replace confirmation. The same guidance applies
+to the standalone `LubaLongPressButton`.
 
 ```swift
-// Destructive action with visual confirmation
-Image(systemName: "trash")
-    .lubaLongPressable { confirmDeletion() }
-
-// With progress ring
-LubaCard { content }
-    .lubaLongPressable(showProgress: true, duration: 1.0) {
-        confirmDeletion()
-    }
+HStack {
+    Text("Hold to archive")
+        .accessibilityHidden(true)
+        .lubaLongPressable(showProgress: true) { archive() }
+    Button("Archive") { archive() }
+}
 ```
 
 ### `.lubaShimmerable()` — Loading state for any view
@@ -92,7 +92,7 @@ LubaExpandable(isExpanded: $isOpen) {
 
 | Component | What It Does |
 |-----------|-------------|
-| `LubaCard` | Container with elevation levels. Compose with `.lubaPressable()` |
+| `LubaCard` | Elevated container. Use as a native `Button` label for a primary action. |
 | `LubaSheet` | Bottom sheets with size presets and drag indicator |
 | `LubaDivider` | Horizontal/vertical dividers with optional labels |
 
@@ -128,33 +128,33 @@ existing custom themes and do not depend on the Charts framework.
 
 ## Design Tokens
 
-Every value has a name. No magic numbers.
+Declare `@LubaEnvironment private var luba` in your view. Values shown below are defaults. A theme can override colors, spacing, typography and radii.
 
 ### Colors
 ```swift
-LubaColors.textPrimary       // Main text
-LubaColors.textSecondary     // Supporting text
-LubaColors.accent            // Brand color (sage green)
-LubaColors.success           // Positive states
-LubaColors.warning           // Caution states
-LubaColors.error             // Error states
-LubaColors.surface           // Card backgrounds
-LubaColors.background        // Page backgrounds
+luba.colors.textPrimary       // Main text
+luba.colors.textSecondary     // Supporting text
+luba.colors.accent            // Brand color (sage green)
+luba.colors.success           // Positive states
+luba.colors.warning           // Caution states
+luba.colors.error             // Error states
+luba.colors.surface           // Card backgrounds
+luba.colors.background        // Page backgrounds
 ```
 
 All colors are adaptive — they switch automatically between light and dark mode.
 
 ### Spacing (4pt base grid)
 ```swift
-LubaSpacing.xxs   // 2pt
-LubaSpacing.xs    // 4pt
-LubaSpacing.sm    // 8pt
-LubaSpacing.md    // 12pt
-LubaSpacing.lg    // 16pt
-LubaSpacing.xl    // 24pt
-LubaSpacing.xxl   // 32pt
-LubaSpacing.xxxl  // 48pt
-LubaSpacing.huge  // 64pt
+luba.spacing.xxs   // 2pt
+luba.spacing.xs    // 4pt
+luba.spacing.sm    // 8pt
+luba.spacing.md    // 12pt
+luba.spacing.lg    // 16pt
+luba.spacing.xl    // 24pt
+luba.spacing.xxl   // 32pt
+luba.spacing.xxxl  // 48pt
+luba.spacing.huge  // 64pt
 ```
 
 ### Motion
@@ -169,11 +169,11 @@ LubaMotion.disabledOpacity   // 0.45
 
 ### Typography
 ```swift
-LubaTypography.largeTitle    // SF Rounded by default
-LubaTypography.title
-LubaTypography.headline
-LubaTypography.body
-LubaTypography.caption
+luba.fonts.largeTitle    // SF Rounded by default
+luba.fonts.title
+luba.fonts.headline
+luba.fonts.body
+luba.fonts.caption
 // ... 15 roles total, every one Dynamic Type-aware
 ```
 
@@ -195,10 +195,18 @@ LubaButton("Upload", style: .primary, isLoading: isUploading, icon: Image(system
 
 // Create your own style
 struct BrandStyle: LubaButtonStyling {
-    func backgroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
-        isPressed ? .purple.opacity(0.8) : .purple
+    func foregroundColor(in context: LubaButtonStyleContext) -> Color {
+        context.colors.textOnAccent
     }
-    func foregroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color { .white }
+    func backgroundColor(in context: LubaButtonStyleContext) -> Color {
+        context.isPressed ? context.colors.accentHover : context.colors.accent
+    }
+    func foregroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
+        foregroundColor(in: LubaButtonStyleContext(isPressed: isPressed, colorScheme: colorScheme))
+    }
+    func backgroundColor(isPressed: Bool, colorScheme: ColorScheme) -> Color {
+        backgroundColor(in: LubaButtonStyleContext(isPressed: isPressed, colorScheme: colorScheme))
+    }
     func borderColor(isPressed: Bool, colorScheme: ColorScheme) -> Color? { nil }
     var borderWidth: CGFloat { 0 }
     var defaultsToFullWidth: Bool { true }
@@ -236,7 +244,7 @@ In LubaUI 0.4, start with a color and choose how the interface feels.
 
 ```swift
 ContentView()
-    .lubaTheme(.brand(accent: Color(hex: 0x6750A4),
+    .lubaTheme(.brand(hex: 0x6750A4,
                       personality: .rounded, density: .comfortable))
 ```
 
@@ -251,7 +259,7 @@ For an accent-only change, including in 0.3.0, use the existing color API.
 
 ```swift
 ContentView()
-    .lubaTheme(LubaThemeConfiguration(colors: .accented(Color(hex: 0x2F5FD0))))
+    .lubaTheme(LubaThemeConfiguration(colors: .accented(.accentColor)))
 ```
 
 `.accented(_:)` derives a coherent set from one brand color: the pressed accent,
@@ -261,6 +269,11 @@ accent does not silently repaint your surfaces or text.
 
 ### A complete custom theme
 
+Define the named colors below in your asset catalog, including light, dark
+and high-contrast variants. Check each label against its fill, including
+the pressed state. Use `.brand(hex:personality:density:)` to generate
+a palette when you have only one seed color.
+
 ```swift
 import SwiftUI
 import LubaUI
@@ -268,17 +281,17 @@ import LubaUI
 extension LubaThemeConfiguration {
     static let studio = LubaThemeConfiguration(
         colors: LubaThemeColors(
-            accent:           LubaColors.adaptive(light: Color(hex: 0x2F5FD0), dark: Color(hex: 0x7FA8F5)),
-            background:       LubaColors.adaptive(light: Color(hex: 0xFBFBFD), dark: Color(hex: 0x0B0C10)),
-            surface:          LubaColors.adaptive(light: .white,               dark: Color(hex: 0x15171C)),
-            textPrimary:      LubaColors.adaptive(light: Color(hex: 0x14161B), dark: Color(hex: 0xF2F3F7)),
-            textSecondary:    LubaColors.adaptive(light: Color(hex: 0x545A66), dark: Color(hex: 0xB0B6C2)),
-            accentHover:      LubaColors.adaptive(light: Color(hex: 0x254CAE), dark: Color(hex: 0x9CBEFA)),
-            accentSubtle:     LubaColors.adaptive(light: Color(hex: 0xEAF0FD), dark: Color(hex: 0x161C2B)),
-            surfaceSecondary: LubaColors.adaptive(light: Color(hex: 0xF3F4F8), dark: Color(hex: 0x1D2027)),
-            border:           LubaColors.adaptive(light: Color(hex: 0xE2E4EB), dark: Color(hex: 0x2C3038)),
-            chartPalette:     [Color(hex: 0x2F5FD0), Color(hex: 0x4CA6A8),
-                               Color(hex: 0xC77D4A), Color(hex: 0x8A6FC4)]
+            accent:           Color("StudioAccent"),
+            background:       Color("StudioBackground"),
+            surface:          Color("StudioSurface"),
+            textPrimary:      Color("StudioText"),
+            textSecondary:    Color("StudioSecondaryText"),
+            accentHover:      Color("StudioPressed"),
+            accentSubtle:     Color("StudioTint"),
+            surfaceSecondary: Color("StudioSecondarySurface"),
+            textOnAccent:     Color("StudioOnAccent"),
+            border:           Color("StudioBorder"),
+            chartPalette:     [Color("StudioAccent"), Color("StudioChartSecondary")]
         ),
         typography: LubaThemeTypography(
             // Anchor overrides to a text style so they keep scaling.
@@ -394,7 +407,7 @@ through it. It reads two inputs: `LubaConfig` (`animationsEnabled`,
 Two things deliberately survive Reduce Motion, because removing them would
 remove *meaning* rather than decoration:
 
-- **Progress that fills over time** — the long-press confirmation ring keeps its
+- **Progress that fills over time** — the long-press progress ring keeps its
   real duration instead of snapping.
 - **Opacity-only busy indicators** — `LubaSpinner` stops rotating and breathes in
   opacity instead, so "working…" is still legible without movement.
@@ -407,10 +420,16 @@ struct MyRow: View {
     @State private var isOpen = false
 
     var body: some View {
-        content
-            .scaleEffect(luba.motion.pressScale(isOpen ? 0.97 : 1))
-            .animation(luba.motion.animation(LubaMotion.stateAnimation), value: isOpen)
-            .transition(luba.motion.transition(.move(edge: .bottom)))
+        VStack {
+            Button(isOpen ? "Hide details" : "Show details") {
+                luba.motion.run(LubaMotion.stateAnimation) { isOpen.toggle() }
+            }
+            .buttonStyle(LubaPressableButtonStyle())
+            if isOpen {
+                Text("Details")
+                    .transition(luba.motion.transition(.move(edge: .bottom)))
+            }
+        }
     }
 }
 ```
@@ -435,7 +454,7 @@ Every type role is anchored to an Apple text style, so the whole scale grows
 with the user's setting:
 
 ```swift
-LubaTypography.font(.body)   // scales from .callout
+luba.fonts.body              // scales from .callout
 luba.fonts.title             // theme + config aware
 luba.fonts(.caption)         // any role, resolved for the subtree
 ```
@@ -488,8 +507,8 @@ LubaUI includes a glass/frosted primitive that works across iOS versions:
 VStack {
     Text("Frosted Content")
 }
-.padding(LubaSpacing.lg)
-.lubaGlass(.regular, tint: LubaColors.accent)
+.padding(luba.spacing.lg)
+.lubaGlass(.regular, tint: luba.colors.accent)
 
 // Three intensity levels
 .lubaGlass(.subtle)      // Light frosting — toolbars, FABs

@@ -7,15 +7,12 @@
 //
 //  Usage:
 //  ```swift
-//  // Basic long press
-//  Image(systemName: "trash")
-//      .lubaLongPressable { print("Deleted!") }
-//
-//  // With visual progress ring
-//  LubaCard { content }
-//      .lubaLongPressable(showProgress: true, duration: 1.0) {
-//          confirmDeletion()
-//      }
+//  HStack {
+//      Image(systemName: "archivebox")
+//          .accessibilityHidden(true)
+//          .lubaLongPressable(showProgress: true) { archive() }
+//      Button("Archive") { archive() }
+//  }
 //  ```
 //
 
@@ -182,8 +179,8 @@ public struct LubaLongPressableModifier: ViewModifier {
 public extension View {
     /// Make any view respond to long press.
     ///
-    /// This extracts long press behavior with visual and haptic feedback.
-    /// Perfect for dangerous actions that need confirmation, or hidden features.
+    /// Offer a visible native Button for people who cannot perform a hold.
+    /// Route both paths through the same confirmation for destructive actions.
     ///
     /// - Parameters:
     ///   - duration: How long to hold (default: 0.8s)
@@ -213,7 +210,9 @@ public extension View {
 
 // MARK: - Standalone Progress View
 
-/// A standalone long press button with built-in progress visualization.
+/// A hold gesture with built-in progress visualization.
+/// Provide an equivalent native Button alongside the hold target. Both
+/// controls should request confirmation before any destructive action.
 public struct LubaLongPressButton: View {
     @LubaEnvironment private var luba
     let icon: String
@@ -341,82 +340,32 @@ public struct LubaLongPressButton: View {
 
 #Preview("Long Pressable") {
     struct PreviewWrapper: View {
-        @State private var deleteCount = 0
-        @State private var message = "Hold to delete"
+        @State private var unlocks = 0
+        @State private var likes = 0
 
         var body: some View {
-            VStack(spacing: 32) {
-                Text("Long Press Primitive")
-                    .font(LubaTypography.title)
-                    .foregroundStyle(LubaColors.textPrimary)
-
-                // Basic modifier
-                VStack(spacing: 8) {
-                    Image(systemName: "trash.fill")
-                        .font(.system(size: 32))
-                        .foregroundStyle(LubaColors.error)
-                        .padding(20)
-                        .background(LubaColors.surface)
-                        .clipShape(Circle())
-                        .lubaLongPressable(duration: 1.0, hapticOnComplete: .warning) {
-                            deleteCount += 1
-                            message = "Deleted! (\(deleteCount))"
-                        }
-
-                    Text(message)
-                        .font(LubaTypography.caption)
-                        .foregroundStyle(LubaColors.textSecondary)
+            VStack(spacing: LubaSpacing.xl) {
+                HStack(spacing: LubaSpacing.lg) {
+                    Image(systemName: "lock.fill")
+                        .font(LubaTypography.title)
+                        .padding(LubaSpacing.lg)
+                        .contentShape(Rectangle())
+                        .lubaLongPressable(duration: 1.5, showProgress: true) { unlocks += 1 }
+                        .accessibilityHidden(true)
+                    Button("Unlock") { unlocks += 1 }
+                        .accessibilityValue(Text("Unlocks: \(unlocks)"))
                 }
+                Text("Unlocks: \(unlocks)")
 
-                Divider()
-
-                // With progress ring overlay
-                Text("With Progress Ring")
-                    .font(LubaTypography.headline)
-
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(LubaColors.surface)
-                    .frame(width: 120, height: 80)
-                    .overlay(
-                        VStack {
-                            Image(systemName: "lock.fill")
-                            Text("Hold to unlock")
-                                .font(.caption)
-                        }
-                        .foregroundStyle(LubaColors.textSecondary)
-                    )
-                    .lubaLongPressable(
-                        duration: 1.5,
-                        showProgress: true,
-                        progressSize: 80,
-                        hapticOnComplete: .success
-                    ) {
-                        message = "Unlocked!"
-                    }
-
-                Divider()
-
-                // Standalone button
-                Text("Standalone Button")
-                    .font(LubaTypography.headline)
-
-                HStack(spacing: 24) {
-                    LubaLongPressButton(icon: "heart.fill", label: "Like", duration: 0.5) {
-                        message = "Liked!"
-                    }
-
-                    LubaLongPressButton(icon: "trash", label: "Delete", duration: 1.0, color: LubaColors.error) {
-                        message = "Deleted!"
-                    }
-
-                    LubaLongPressButton(icon: "checkmark", label: "Confirm", duration: 0.8) {
-                        message = "Confirmed!"
-                    }
+                HStack(spacing: LubaSpacing.lg) {
+                    LubaLongPressButton(icon: "heart.fill", duration: 0.5) { likes += 1 }
+                        .accessibilityHidden(true)
+                    Button("Like") { likes += 1 }
+                        .accessibilityValue(Text("Likes: \(likes)"))
                 }
-
-                Spacer()
+                Text("Likes: \(likes)")
             }
-            .padding()
+            .padding(LubaSpacing.lg)
             .background(LubaColors.background)
         }
     }
