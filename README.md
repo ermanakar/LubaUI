@@ -24,7 +24,7 @@ Copy [Dashboard.swift](Examples/Patterns/Dashboard.swift) to your target and app
 
 ```swift
 DashboardPattern()
-    .lubaTheme(.brand(accent: Color(hex: 0x6750A4), personality: .rounded, density: .comfortable))
+    .lubaTheme(.brand(hex: 0x6750A4, personality: .rounded, density: .comfortable))
 ```
 
 Generated themes adapt to light, dark and increased contrast. The optional
@@ -190,7 +190,9 @@ fixes after 0.2.0.
 
 For an accessible tappable card, use a native `Button` with
 `LubaPressableButtonStyle`. The lower-level `.lubaPressable()` gesture modifier
-provides pointer/touch feedback, but does not add native button semantics.
+provides pointer/touch feedback without native button semantics. Keep independent
+actions outside the button label. Pair swipe and long-press shortcuts with a
+visible button so VoiceOver and keyboard users get the same confirmation flow.
 
 ## Platforms and verification
 
@@ -200,7 +202,10 @@ Swift 5.9+ and Xcode 15+ are the package baseline.
 The [verification workflow](.github/workflows/ci.yml) tests the package on macOS,
 builds the library against installed simulator SDKs, exercises three downstream
 consumers, typechecks the MCP examples and tests the packed server.
-See [release checks](docs/ReleasePlan.md) for visual baselines and device coverage.
+It also checks the showcase accessibility tree and audits our Swift examples
+with the same MCP rules developers use. [CI scope](docs/CI.md) explains when
+documentation changes skip Apple builds. The [release procedure](docs/ReleasePlan.md)
+covers visual baselines and the [hands-on device review](docs/AccessibilityQA.md).
 
 ## Contributing
 

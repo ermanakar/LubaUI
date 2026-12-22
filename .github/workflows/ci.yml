@@ -5,17 +5,42 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Supersede stale PR builds. A docs push must not cancel an earlier code push.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
+  scope:
+    name: Classify changes
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.diff.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - run: python3 Scripts/test-ci-scope.py
+      - run: python3 Scripts/test-prepare-wirkraum-check.py
+      - run: python3 Scripts/test-release-accessibility.py
+      - name: Compare the entire push or pull request
+        id: diff
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 Scripts/ci-scope.py "$BASE_SHA" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+
   build-and-test:
     name: Build & Test (SwiftPM)
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.docs_only != 'true' }}
     runs-on: macos-15
     strategy:
       matrix:
@@ -54,6 +79,8 @@ jobs:
 
   ios-library-build:
     name: iOS Simulator (library only)
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.docs_only != 'true' }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -92,6 +119,7 @@ jobs:
             | tail -20
 
   mcp-package:
+    # Includes the documentation and generated example audit on every change.
     name: MCP catalog and package
     runs-on: ubuntu-latest
     defaults:
@@ -112,6 +140,8 @@ jobs:
 
   compatibility:
     name: Swift 6 and public API
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.docs_only != 'true' }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -119,7 +149,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - run: swift build -Xswiftc -swift-version -Xswiftc 6
-      - run: swift package diagnose-api-breaking-changes 0.3.0
+      - run: swift package diagnose-api-breaking-changes 0.4.0
       - name: Compile other installed simulator SDKs
         run: bash Scripts/check-platforms.sh
       - name: Check iPhone rendering and interactions
@@ -133,9 +163,12 @@ jobs:
           pinned = [d for version, name, d in phones if version == (26, 5) and name == "iPhone 17 Pro"]
           if not phones:
               sys.exit("No iPhone simulator installed")
-          print("--check", pinned[0]) if pinned else print("--capture", max(phones)[2])')
-          read -r mode udid <<< "$selection"
+          mode, visual = ("--check", pinned[0]) if pinned else ("--capture", max(phones)[2])
+          # Keep the visual baseline pinned while testing VoiceOver on a newer runtime.
+          print(mode, visual, max(phones)[2] if max(phones)[0] >= (27,) else visual)')
+          read -r mode udid interaction_udid <<< "$selection"
           if [[ "$mode" == "--capture" ]]; then
             echo "::warning::Reference simulator unavailable. Checking rendered structure only."
           fi
           bash Scripts/check-visuals.sh "$mode" "$udid"
+          bash Scripts/check-showcase.sh "$interaction_udid"
