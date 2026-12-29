@@ -76,3 +76,7 @@
 "luba.value.off" = "Off";
 "luba.value.selected" = "Selected";
 "luba.value.notSelected" = "Not selected";
+
+/* Coverage */
+"luba.coverage.count" = "%1$@ of %2$@";
+"luba.coverage.unknownTotal" = "%1$@, total unknown";

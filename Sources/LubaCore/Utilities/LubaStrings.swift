@@ -40,6 +40,18 @@ public enum LubaStrings {
         return String(format: format, locale: .current, arguments: arguments)
     }
 
+    // MARK: - Coverage
+
+    /// A coverage count with numbers formatted in the view's locale.
+    public static func coverage(_ count: String, of total: String) -> String {
+        localized("luba.coverage.count", fallback: "%1$@ of %2$@", count, total)
+    }
+
+    /// A known count without a denominator.
+    public static func unknownTotal(_ count: String) -> String {
+        localized("luba.coverage.unknownTotal", fallback: "%1$@, total unknown", count)
+    }
+
     // MARK: - State
 
     /// Accessibility value for a control in its loading state.

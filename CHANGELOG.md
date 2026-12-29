@@ -5,6 +5,15 @@ All notable changes to LubaUI are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — 0.5.0
+
+### Added
+
+- `LubaNotice` keeps a summary visible while readers expand supporting details.
+- `LubaEmptyState` pairs an explanation with optional recovery actions.
+- `LubaCoverageIndicator` distinguishes a known total from a missing one. `LubaMetricGroup` lays out related values at different text sizes.
+- `LubaSelectionSummary` names the selected fields in the reader's language and offers one clear action. The caller supplies the labels and owns the selection.
+
 ## [0.4.1] — 2026-12-22
 
 ### Fixed

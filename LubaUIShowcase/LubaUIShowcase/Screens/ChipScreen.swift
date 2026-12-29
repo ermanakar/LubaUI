@@ -82,21 +82,22 @@ struct ChipScreen: View {
                                     style: .outlined,
                                     isSelected: selectedTags.contains(tag),
                                     onTap: {
-                                        withAnimation(LubaAnimations.quick) {
-                                            if selectedTags.contains(tag) {
-                                                selectedTags.remove(tag)
-                                            } else {
-                                                selectedTags.insert(tag)
-                                            }
+                                        if selectedTags.contains(tag) {
+                                            selectedTags.remove(tag)
+                                        } else {
+                                            selectedTags.insert(tag)
                                         }
                                     }
                                 )
                             }
                         }
 
-                        Text("\(selectedTags.count) selected")
-                            .font(LubaTypography.caption)
-                            .foregroundStyle(LubaColors.textTertiary)
+                        LubaSelectionSummary(
+                            allTags.filter { selectedTags.contains($0) },
+                            clearTitle: "Clear selection"
+                        ) {
+                            selectedTags.removeAll()
+                        }
                     }
                 }
             }

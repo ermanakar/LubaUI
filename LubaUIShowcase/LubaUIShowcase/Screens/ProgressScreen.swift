@@ -11,6 +11,7 @@ import LubaUI
 struct ProgressScreen: View {
     @State private var progress: Double = 0.65
     @State private var uploadProgress: Double = 0.0
+    @State private var knowsTotal = true
     @State private var isUploading = false
 
     var body: some View {
@@ -19,6 +20,26 @@ struct ProgressScreen: View {
                 title: "Progress",
                 description: "Linear bars, circular indicators, and loading spinners with smooth animations."
             )
+
+            DemoSection(title: "Coverage and Metrics") {
+                LubaCard(elevation: .flat, style: .outlined) {
+                    VStack(alignment: .leading, spacing: LubaSpacing.lg) {
+                        LubaCoverageIndicator(
+                            "Indexed files",
+                            count: 18,
+                            total: knowsTotal ? 24 : nil,
+                            detail: knowsTotal ? "Six files are still offline." : "Checking the remote library."
+                        )
+                        LubaDivider()
+                        LubaMetricGroup([
+                            .init("Photos", value: "12"),
+                            .init("Videos", value: "6"),
+                            .init("On disk", value: "42 MB", accessibilityValue: "42 megabytes")
+                        ])
+                        LubaToggle(isOn: $knowsTotal, label: "Total known")
+                    }
+                }
+            }
 
             // Linear Progress
             DemoSection(title: "Linear Progress") {

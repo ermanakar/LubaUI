@@ -9,6 +9,7 @@ import SwiftUI
 import LubaUI
 
 struct AlertScreen: View {
+    @State private var showDetails = false
     @State private var showDismissible = true
     @State private var showFormError = false
     @State private var email = ""
@@ -19,6 +20,19 @@ struct AlertScreen: View {
                 title: "Alert",
                 description: "Inline notification banners that live in the layout flow — for validation, warnings, and contextual messages."
             )
+
+            DemoSection(title: "Expandable Notice") {
+                LubaNotice(
+                    "Some files are offline",
+                    summary: "Search covers only the files on this device.",
+                    style: .warning,
+                    isExpanded: $showDetails
+                ) {
+                    LubaCoverageIndicator("Available", count: 18, total: 24)
+                    Text("Connect to the network to include the remaining six files.")
+                        .foregroundStyle(LubaColors.textSecondary)
+                }
+            }
 
             // Styles
             DemoSection(title: "Styles") {

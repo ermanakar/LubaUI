@@ -33,6 +33,10 @@ Generated themes adapt to light, dark and increased contrast. The optional
 source, generate a palette and review a view. See the [migration guide](docs/MigratingTo0.4.md)
 for behavior changes and platform fallbacks.
 
+For the local 0.5 preview, try [summaries and recovery](docs/Guide.md#summaries-and-recovery-in-05).
+The showcase demonstrates expandable notices, exact coverage counts,
+adaptive metrics and clearing filters from a selection or an empty search.
+
 ## Get started
 
 Use **0.4.1** for the VoiceOver field fix, adaptive themes and eight screen examples.

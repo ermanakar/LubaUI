@@ -102,6 +102,9 @@ LubaExpandable(isExpanded: $isOpen) {
 |-----------|-------------|
 | `LubaToast` | Info, success, warning, error notifications with auto-dismiss |
 | `LubaAlert` | Inline notification banner with semantic styles |
+| `LubaNotice` | Persistent status summary with expandable details (0.5) |
+| `LubaEmptyState` | Empty list or search with optional recovery controls (0.5) |
+| `LubaCoverageIndicator` | Exact counts and a proportional bar for a known total (0.5) |
 | `LubaProgressBar` | Linear progress indicator |
 | `LubaCircularProgress` | Circular progress indicator |
 | `LubaSpinner` | Arc, pulse, dots, and breathe loading styles |
@@ -117,12 +120,84 @@ LubaExpandable(isExpanded: $isOpen) {
 | `LubaCircledIcon` | Icons with circular backgrounds |
 | `LubaSkeleton` | Shimmer loading placeholders (text, circle, card, row) |
 | `LubaChip` | Dismissible filter/tag pill with selection state |
+| `LubaSelectionSummary` | Selected values and a single clear action (0.5) |
+| `LubaMetricGroup` | A short row of measures that stacks in limited space (0.5) |
 | `LubaLink` | Inline text link with default, subtle, and external styles |
 | `LubaMenu` | Context menu with icons and destructive item support |
 
 Chart wrappers were removed in 0.3.0. For native Swift Charts, see the
 [migration guide](MigratingTo0.3.md). The theme's chart color helpers remain for
 existing custom themes and do not depend on the Charts framework.
+
+### Summaries and recovery in 0.5
+
+These examples use the local Swift package. The published 0.4.1 release
+predates these components. Import `LubaUI` and supply localized strings for
+titles, messages, actions and formatted metrics.
+
+Keep the consequence visible when details are collapsed. A notice works
+well when a user can continue with partial information. Use `LubaAlert`
+for a short warning that needs no supporting detail.
+
+```swift
+struct LibraryStatus: View {
+    @State private var expanded = false
+
+    var body: some View {
+        LubaNotice(
+            "Some files are offline",
+            summary: "Search covers only files on this device.",
+            style: .warning,
+            isExpanded: $expanded
+        ) {
+            LubaCoverageIndicator("Indexed files", count: 18, total: 24)
+            LubaMetricGroup([
+                .init("Photos", value: "12"),
+                .init("Videos", value: "6"),
+                .init("On disk", value: "42 MB", accessibilityValue: "42 megabytes")
+            ])
+        }
+    }
+}
+```
+
+The notice button announces its severity, summary and disclosure state.
+Keep links inside the details. VoiceOver reads the exact count and optional
+`detail` together. The count uses the view's number locale and the package's
+English or German wording. A `nil` total preserves the known count. An empty
+set shows zero of zero. Invalid ranges show the localized no-data label.
+Only a valid positive total produces a bar. Metrics stack at accessibility
+sizes or when the row would need to truncate.
+
+Reuse the same reset action for a selection summary and an empty result.
+Keep search and filter state in the containing screen.
+
+```swift
+struct FilterFeedback: View {
+    let activeFilters: [String]
+    let resultCount: Int
+    let reset: () -> Void
+
+    var body: some View {
+        if resultCount == 0 && !activeFilters.isEmpty {
+            LubaEmptyState(
+                "No matches",
+                message: "Clear filters to see all files.",
+                systemImage: "magnifyingglass"
+            ) {
+                LubaButton("Clear filters", style: .secondary, action: reset)
+            }
+        } else if !activeFilters.isEmpty {
+            LubaSelectionSummary(activeFilters, clearTitle: "Clear filters", onClear: reset)
+        }
+    }
+}
+```
+
+For an empty collection, omit the action closure. Use existing
+`LubaSearchBar`, `LubaChip` and `LubaIconButton` controls for input,
+individual filters and map actions. In the showcase, try **Alert**,
+**Progress**, **Empty States** and **Chips** with larger text.
 
 ---
 

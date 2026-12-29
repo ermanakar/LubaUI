@@ -46,6 +46,22 @@ items false. Omit serial numbers, account names and personal data.
 | Reduce Transparency | Enable it, then inspect **Primitives → Glass** in both appearances. | Surfaces remain readable over contrasting backgrounds. |
 | Haptics (iPhone) | With system haptics available, use **Configuration → Default** and its preview button, then repeat with **Minimal**. Compare early release and completion on **Long Pressable**. | Feedback follows the active preset. A cancelled hold gives no completion feedback. No duplicate completion pulse occurs. |
 
+For the [0.5 components](Guide.md#summaries-and-recovery-in-05), include these
+examples in the VoiceOver and Dynamic Type observations.
+
+- In **Alert**, open and close **Some files are offline**. Listen for the warning,
+  consequence and disclosure state on one button. Only an expanded notice
+  should expose the count and network instructions.
+- In **Progress**, switch **Total known** off and on. Listen for the exact
+  count once, including the scope note. With an unknown total the bar
+  disappears and the known count remains. At accessibility sizes the
+  metrics stack and the storage value speaks in megabytes.
+- In **Empty States**, activate **Clear Filters**. Verify that **Show Favorites**
+  returns to the empty result and that each action can receive focus.
+- In **Chips**, select several topics in **Multi-Select**, clear the selection
+  and select a topic again. Check that the summary follows the selected
+  topics and that no empty clear control remains.
+
 Restore the prior device settings. Investigate failures, fix them and start a
 new record for the new commit. Move older records aside before using `--init`
 again. The command never overwrites an existing record.

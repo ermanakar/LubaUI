@@ -94,6 +94,15 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(LubaStrings.fieldError("Invalid address"), "Error: Invalid address")
     }
 
+    func testCoverageTranslationsRetainExactFormattedCounts() throws {
+        XCTAssertEqual(LubaStrings.coverage("12", of: "15"), "12 of 15")
+        XCTAssertEqual(LubaStrings.unknownTotal("12"), "12, total unknown")
+        let count = try string("luba.coverage.count", in: "de")
+        let unknown = try string("luba.coverage.unknownTotal", in: "de")
+        XCTAssertEqual(String(format: count, "1.200", "1.600"), "1.200 von 1.600")
+        XCTAssertEqual(String(format: unknown, "1.200"), "1.200, Gesamtzahl unbekannt")
+    }
+
     func testStatusPrefixesCoverEveryRole() {
         for role in LubaStatusRole.allCases {
             XCTAssertFalse(LubaStrings.statusPrefix(role).isEmpty)

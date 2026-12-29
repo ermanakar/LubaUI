@@ -9,6 +9,8 @@ import SwiftUI
 import LubaUI
 
 struct EmptyStatesScreen: View {
+    @State private var favoritesOnly = true
+
     var body: some View {
         ShowcaseScreen("Empty States") {
             ShowcaseHeader(
@@ -16,51 +18,35 @@ struct EmptyStatesScreen: View {
                 description: "Composed patterns for when there's nothing to show — keep users informed and give them a next step."
             )
 
-            // Simple
             DemoSection(title: "Simple") {
                 LubaCard(elevation: .low) {
-                    VStack(spacing: LubaSpacing.lg) {
-                        Image(systemName: "tray")
-                            .font(LubaTypography.custom(size: 40, weight: .regular))
-                            .foregroundStyle(LubaColors.textTertiary)
-
-                        VStack(spacing: LubaSpacing.xs) {
-                            Text("No items yet")
-                                .font(LubaTypography.headline)
-                                .foregroundStyle(LubaColors.textPrimary)
-
-                            Text("Items you add will appear here.")
-                                .font(LubaTypography.body)
-                                .foregroundStyle(LubaColors.textSecondary)
-                                .multilineTextAlignment(.center)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, LubaSpacing.xl)
+                    LubaEmptyState("No items yet", message: "Items you add will appear here.")
                 }
             }
 
-            // With Action
             DemoSection(title: "With Action") {
                 LubaCard(elevation: .low) {
-                    VStack(spacing: LubaSpacing.lg) {
-                        LubaCircledIcon("magnifyingglass", size: .xl, style: .subtle)
-
-                        VStack(spacing: LubaSpacing.xs) {
-                            Text("No results found")
-                                .font(LubaTypography.headline)
-                                .foregroundStyle(LubaColors.textPrimary)
-
-                            Text("Try adjusting your search or filters to find what you're looking for.")
-                                .font(LubaTypography.body)
-                                .foregroundStyle(LubaColors.textSecondary)
-                                .multilineTextAlignment(.center)
+                    if favoritesOnly {
+                        LubaEmptyState(
+                            "No matching files",
+                            message: "None of your files are marked as favorites.",
+                            systemImage: "magnifyingglass"
+                        ) {
+                            LubaButton("Clear Filters", style: .secondary) {
+                                favoritesOnly = false
+                            }
                         }
-
-                        LubaButton("Clear Filters", style: .secondary) { }
+                    } else {
+                        VStack(alignment: .leading, spacing: LubaSpacing.lg) {
+                            LubaMetricGroup([
+                                .init("Files", value: "18"),
+                                .init("Favorites", value: "0")
+                            ])
+                            LubaButton("Show Favorites", style: .secondary) {
+                                favoritesOnly = true
+                            }
+                        }
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, LubaSpacing.lg)
                 }
             }
 

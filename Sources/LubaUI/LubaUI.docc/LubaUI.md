@@ -79,6 +79,7 @@ LubaUI targets iOS 16+, macOS 13+, watchOS 9+, tvOS 16+, and visionOS 1.0+.
 - ``LubaStepper``
 - ``LubaRating``
 - ``LubaChip``
+- ``LubaSelectionSummary``
 
 ### Display Components
 
@@ -88,11 +89,15 @@ LubaUI targets iOS 16+, macOS 13+, watchOS 9+, tvOS 16+, and visionOS 1.0+.
 - ``LubaDivider``
 - ``LubaIcon``
 - ``LubaLink``
+- ``LubaMetricGroup``
 
 ### Feedback Components
 
 - ``LubaToast``
 - ``LubaAlert``
+- ``LubaNotice``
+- ``LubaEmptyState``
+- ``LubaCoverageIndicator``
 - ``LubaProgressBar``
 - ``LubaCircularProgress``
 - ``LubaSpinner``
