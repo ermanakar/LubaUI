@@ -58,10 +58,9 @@ public struct LubaToggle: View {
         .disabled(isDisabled)
         .opacity(isDisabled ? LubaMotion.disabledOpacity : 1)
         .animation(luba.motion.animation(LubaMotion.micro), value: isOn)
-        .accessibilityElement(children: .ignore)
+        // Keep the native button as the single focus target for both the label and state.
         .accessibilityLabel(label ?? LubaStrings.toggle)
         .accessibilityValue(isOn ? LubaStrings.on : LubaStrings.off)
-        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: - Subviews

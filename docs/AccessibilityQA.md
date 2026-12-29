@@ -52,13 +52,14 @@ examples in the VoiceOver and Dynamic Type observations.
 - In **Alert**, open and close **Some files are offline**. Listen for the warning,
   consequence and disclosure state on one button. Only an expanded notice
   should expose the count and network instructions.
-- In **Progress**, switch **Total known** off and on. Listen for the exact
+- In **Progress**, verify that **Total known** has one focus stop and reports
+  its state. Switch it off and on. Listen for the exact
   count once, including the scope note. With an unknown total the bar
   disappears and the known count remains. At accessibility sizes the
   metrics stack and the storage value speaks in megabytes.
 - In **Empty States**, activate **Clear Filters**. Verify that **Show Favorites**
   returns to the empty result and that each action can receive focus.
-- In **Chips**, select several topics in **Multi-Select**, clear the selection
+- In **Chip**, select several topics in **Multi-Select**, clear the selection
   and select a topic again. Check that the summary follows the selected
   topics and that no empty clear control remains.
 

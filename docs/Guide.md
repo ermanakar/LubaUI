@@ -197,7 +197,7 @@ struct FilterFeedback: View {
 For an empty collection, omit the action closure. Use existing
 `LubaSearchBar`, `LubaChip` and `LubaIconButton` controls for input,
 individual filters and map actions. In the showcase, try **Alert**,
-**Progress**, **Empty States** and **Chips** with larger text.
+**Progress**, **Empty States** and **Chip** with larger text.
 
 ---
 

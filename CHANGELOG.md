@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `LubaCoverageIndicator` distinguishes a known total from a missing one. `LubaMetricGroup` lays out related values at different text sizes.
 - `LubaSelectionSummary` names the selected fields in the reader's language and offers one clear action. The caller supplies the labels and owns the selection.
 
+### Fixed
+
+- A labeled `LubaToggle` exposes one native button with its state. The previous accessibility wrapper could expose a second button with the same label.
+
 ## [0.4.1] — 2026-12-22
 
 ### Fixed

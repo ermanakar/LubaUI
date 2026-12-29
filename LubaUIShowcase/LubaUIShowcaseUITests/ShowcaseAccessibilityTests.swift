@@ -165,6 +165,54 @@ final class ShowcaseAccessibilityTests: XCTestCase {
         XCTAssertEqual(delete.value as? String, "Confirmed deletions 1")
     }
 
+    func testNoticeKeepsDetailsOutOfCollapsedState() {
+        let app = launch("Alert", dark: true, large: true)
+        let header = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Some files are offline")).firstMatch
+        XCTAssertTrue(header.waitForExistence(timeout: 10))
+        XCTAssertTrue(header.label.contains("Search covers only the files on this device."))
+        let details = app.staticTexts["Connect to the network to include the remaining six files."]
+        XCTAssertFalse(details.exists)
+        header.tap()
+        XCTAssertTrue(details.waitForExistence(timeout: 4))
+        XCTAssertEqual(header.value as? String, "Expanded")
+        header.tap()
+        XCTAssertTrue(details.waitForNonExistence(timeout: 4))
+        XCTAssertEqual(header.value as? String, "Collapsed")
+    }
+
+    func testCoverageSpeaksUnknownTotalAndMetricUnits() {
+        let app = launch("Progress", large: true)
+        let fields = app.descendants(matching: .any)
+        let coverage = fields["Indexed files"].firstMatch
+        XCTAssertTrue(coverage.waitForExistence(timeout: 10))
+        XCTAssertEqual(coverage.value as? String, "18 of 24. Six files are still offline.")
+        XCTAssertEqual(fields["On disk"].firstMatch.value as? String, "42 megabytes")
+        let controls = app.buttons.matching(NSPredicate(format: "label == %@", "Total known"))
+        XCTAssertEqual(controls.count, 1)
+        let toggle = button("Total known", in: app)
+        XCTAssertEqual(toggle.value as? String, "On")
+        toggle.tap()
+        XCTAssertEqual(toggle.value as? String, "Off")
+        XCTAssertEqual(coverage.value as? String, "18, total unknown. Checking the remote library.")
+        toggle.tap()
+        XCTAssertEqual(coverage.value as? String, "18 of 24. Six files are still offline.")
+    }
+
+    func testEmptyResultRecoveryIsReversible() {
+        let app = launch("Empty States", dark: true)
+        button("Clear Filters", in: app).tap()
+        button("Show Favorites", in: app).tap()
+        XCTAssertTrue(app.buttons["Clear Filters"].waitForExistence(timeout: 4))
+    }
+
+    func testClearingTopicsRemovesTheSummary() {
+        let app = launch("Chip")
+        let clear = button("Clear selection", in: app)
+        XCTAssertEqual(clear.value as? String, "Swift")
+        clear.tap()
+        XCTAssertTrue(clear.waitForNonExistence(timeout: 4))
+    }
+
     func testExpandableButtonExposesStateAtLargeSizes() {
         let app = launch("Composability", large: true)
         let details = button("composition.details", in: app)
