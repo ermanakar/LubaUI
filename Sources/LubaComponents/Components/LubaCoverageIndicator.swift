@@ -9,13 +9,17 @@ public struct LubaCoverageIndicator: View {
     @LubaEnvironment private var luba
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
+    private let showsTitle: Bool
     private let title: String
     private let detail: String?
     private let count: Int
     private let total: Int?
 
     /// Use the optional detail to explain the scope or limitations of the count.
-    public init(_ title: String, count: Int, total: Int?, detail: String? = nil) {
+    /// Set `showsTitle` to false if a surrounding tile already displays the title.
+    /// The accessibility label always includes it.
+    public init(_ title: String, count: Int, total: Int?, detail: String? = nil, showsTitle: Bool = true) {
+        self.showsTitle = showsTitle
         self.title = title
         self.count = count
         self.total = total
@@ -67,10 +71,12 @@ public struct LubaCoverageIndicator: View {
 
     @ViewBuilder
     private func heading(_ value: String) -> some View {
-        Text(verbatim: title)
-            .font(luba.fonts.headline)
-            .foregroundStyle(luba.colors.textPrimary)
-            .fixedSize(horizontal: false, vertical: true)
+        if showsTitle {
+            Text(verbatim: title)
+                .font(luba.fonts.headline)
+                .foregroundStyle(luba.colors.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
         Text(verbatim: value)
             .font(luba.fonts.body)
             .monospacedDigit()

@@ -59,9 +59,10 @@ public struct LubaSearchBar: View {
             HStack(spacing: luba.spacing.sm) {
                 Image(systemName: "magnifyingglass")
                     .font(luba.fonts.body)
-                    .foregroundStyle(luba.colors.textTertiary)
+                    .foregroundStyle(luba.colors.textSecondary)
 
-                TextField(placeholder, text: $text)
+                TextField(placeholder, text: $text,
+                          prompt: Text(verbatim: placeholder).foregroundColor(luba.colors.textSecondary))
                     .font(luba.fonts.body)
                     .padding(.vertical, luba.spacing.sm)
                     .fixedSize(horizontal: false, vertical: true)
@@ -73,7 +74,7 @@ public struct LubaSearchBar: View {
                     Button(action: clearText) {
                         Image(systemName: "xmark.circle.fill")
                             .font(luba.fonts.bodySmall)
-                            .foregroundStyle(luba.colors.textTertiary)
+                            .foregroundStyle(luba.colors.textSecondary)
                             .lubaMinTouchTarget(luba)
                             .contentShape(Rectangle())
                     }

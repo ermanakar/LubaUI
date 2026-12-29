@@ -123,6 +123,9 @@ final class SummaryComponentTests: XCTestCase {
     func testCoverageHeadingReflowsWithoutLosingItsValue() {
         let progress = LubaCoverageIndicator("Indexed documents", count: 148, total: 192)
         let wide = height(progress, width: 500)
+        let embedded = LubaCoverageIndicator("Indexed documents", count: 148, total: 192, showsTitle: false)
+        XCTAssertLessThan(height(embedded, width: 140), height(progress, width: 140))
+        XCTAssertEqual(embedded.fraction, progress.fraction)
         XCTAssertGreaterThan(height(progress, width: 140), wide)
         XCTAssertGreaterThan(height(progress.dynamicTypeSize(.accessibility3), width: 800), wide)
     }

@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Search prompts now use the theme's secondary text color. Metric rows distribute across the available width before stacking. Coverage tiles can use their own visible heading while retaining the accessibility label.
 - A labeled `LubaToggle` exposes one native button with its state. The previous accessibility wrapper could expose a second button with the same label.
 
 ## [0.4.1] — 2026-12-22

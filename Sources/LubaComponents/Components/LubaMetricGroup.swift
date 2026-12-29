@@ -29,21 +29,21 @@ public struct LubaMetricGroup: View {
         if !metrics.isEmpty {
             ViewThatFits(in: .horizontal) {
                 if !typeSize.isAccessibilitySize {
-                    HStack(alignment: .firstTextBaseline, spacing: luba.spacing.xl) {
-                        cells
+                    HStack(alignment: .firstTextBaseline, spacing: luba.spacing.sm) {
+                        cells(inRow: true)
                     }
-                    .fixedSize(horizontal: true, vertical: true)
                 }
                 VStack(alignment: .leading, spacing: luba.spacing.md) {
-                    cells
+                    cells(inRow: false)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private var cells: some View {
+    private func cells(inRow: Bool) -> some View {
         ForEach(metrics.indices, id: \.self) { index in
+            if inRow && index > 0 { Spacer(minLength: 0) }
             let metric = metrics[index]
             VStack(alignment: .leading, spacing: luba.spacing.xs) {
                 Text(verbatim: metric.value)
@@ -54,7 +54,7 @@ public struct LubaMetricGroup: View {
                     .font(luba.fonts.bodySmall)
                     .foregroundStyle(luba.colors.textSecondary)
             }
-            .fixedSize(horizontal: false, vertical: true)
+            .fixedSize(horizontal: inRow, vertical: true)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: metric.label))
             .accessibilityValue(Text(verbatim: metric.accessibilityValue))
